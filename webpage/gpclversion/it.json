@@ -1,8 +1,34 @@
 {
   "schema": 1,
-  "latest": "1.10.0",
-  "updated": "2026-11-22",
+  "latest": "1.10.1",
+  "updated": "2026-12-04",
   "versions": [
+    {
+      "version": "1.10.1",
+      "anchor": "v1-10-1",
+      "date": "2026-12-04",
+      "title": "Avvio più rapido e download più affidabili",
+      "log": [
+        "Il launcher ora carica solo la lingua in uso. L'avvio è più rapido, la memoria occupata è inferiore e lo script dell'interfaccia scende da circa 4,4 MB a 0,35 MB.",
+        "Le immagini dell'interfaccia e le risorse incluse sono state compresse: installer e applicazione installata occupano meno spazio.",
+        "I download scrivono prima su un file temporaneo e sostituiscono il file finale solo al termine. Annullare, andare in crash o perdere la connessione non lascia più un file incompleto considerato completato.",
+        "I file temporanei dei download falliti vengono rimossi automaticamente, quindi riprovare è sicuro.",
+        "Se la lettura delle impostazioni fallisce, ora il motivo viene scritto nel log invece di essere ignorato.",
+        "I log vengono scritti in modo asincrono, quindi scaricare molti file fa meno scattare l'interfaccia.",
+        "I controlli di sicurezza sono stati rafforzati: i link esterni sono limitati a http, https e mailto, e i file di dati locali possono essere letti o scritti solo nella cartella del launcher.",
+        "Confronto versioni, pulizia dei nomi istanza e link di download CurseForge ora usano un'implementazione comune, per un comportamento coerente tra mod, modpack e installazioni di versioni.",
+        "Messaggi di errore e log contengono più dettagli, rendendo più facile diagnosticare problemi di download o impostazioni."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.1-Setup.exe",
+        "file": "GPCL-1.10.1-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.1-linux-x64.tar.gz",
+      "linuxSha256": "4a6919d9c6ed814c4dd5b12e6aba6bd7e87939af372d10fcf339f11ca0b0c052",
+      "linuxSize": "100.8 MB"
+    },
     {
       "version": "1.10.0",
       "anchor": "v1-10-0",

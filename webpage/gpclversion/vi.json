@@ -1,8 +1,34 @@
 {
   "schema": 1,
-  "latest": "1.10.0",
-  "updated": "2026-11-22",
+  "latest": "1.10.1",
+  "updated": "2026-12-04",
   "versions": [
+    {
+      "version": "1.10.1",
+      "anchor": "v1-10-1",
+      "date": "2026-12-04",
+      "title": "Khởi động nhanh hơn và tải xuống ổn định hơn",
+      "log": [
+        "Trình khởi chạy giờ chỉ tải ngôn ngữ đang dùng. Khởi động nhanh hơn, dùng ít bộ nhớ hơn và tập lệnh giao diện giảm từ khoảng 4,4 MB xuống 0,35 MB.",
+        "Hình ảnh giao diện và tài nguyên đi kèm đã được nén, nên bộ cài và ứng dụng sau khi cài chiếm ít dung lượng hơn.",
+        "Tải xuống giờ ghi vào tệp tạm và chỉ thay thế tệp chính sau khi hoàn tất. Hủy, bị đóng đột ngột hoặc mất kết nối sẽ không còn để lại tệp ghi dở bị coi là đã xong.",
+        "Tệp tạm của lần tải thất bại được tự động dọn dẹp, nên thử lại an toàn.",
+        "Nếu đọc cài đặt thất bại, lý do giờ được ghi vào nhật ký thay vì bỏ qua im lặng.",
+        "Nhật ký được ghi bất đồng bộ, nên khi tải nhiều tệp giao diện ít bị giật hơn.",
+        "Kiểm tra bảo mật được tăng cường: liên kết bên ngoài chỉ cho phép http, https và mailto, còn tệp dữ liệu cục bộ chỉ được đọc hoặc ghi trong thư mục của trình khởi chạy.",
+        "So sánh phiên bản, làm sạch tên phiên bản và liên kết tải CurseForge giờ dùng chung một cách triển khai, nên mod, modpack và cài đặt phiên bản hoạt động nhất quán.",
+        "Thông báo lỗi và nhật ký có thêm chi tiết, giúp chẩn đoán sự cố tải xuống hoặc cài đặt dễ hơn."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.1-Setup.exe",
+        "file": "GPCL-1.10.1-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.1-linux-x64.tar.gz",
+      "linuxSha256": "4a6919d9c6ed814c4dd5b12e6aba6bd7e87939af372d10fcf339f11ca0b0c052",
+      "linuxSize": "100.8 MB"
+    },
     {
       "version": "1.10.0",
       "anchor": "v1-10-0",

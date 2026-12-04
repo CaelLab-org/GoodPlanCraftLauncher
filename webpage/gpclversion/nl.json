@@ -1,8 +1,34 @@
 {
   "schema": 1,
-  "latest": "1.10.0",
-  "updated": "2026-11-22",
+  "latest": "1.10.1",
+  "updated": "2026-12-04",
   "versions": [
+    {
+      "version": "1.10.1",
+      "anchor": "v1-10-1",
+      "date": "2026-12-04",
+      "title": "Sneller opstarten en betrouwbaardere downloads",
+      "log": [
+        "De launcher laadt nu alleen de taal die je gebruikt. Het opstarten is sneller, het geheugengebruik lager en het UI-script ging van ongeveer 4,4 MB naar 0,35 MB.",
+        "Interfaceafbeeldingen en meegeleverde bestanden zijn gecomprimeerd, waardoor de installer en de geïnstalleerde app minder ruimte innemen.",
+        "Downloads schrijven eerst naar een tijdelijk bestand en vervangen het definitieve bestand pas als de download klaar is. Annuleren, crashen of een verbroken verbinding laat geen half bestand meer achter dat als voltooid wordt gezien.",
+        "Tijdelijke bestanden van mislukte downloads worden automatisch opgeruimd, dus opnieuw proberen is veilig.",
+        "Als het lezen van instellingen mislukt, wordt de reden nu in het log geschreven in plaats van genegeerd.",
+        "Logs worden asynchroon geschreven, waardoor de interface minder snel hapert bij het downloaden van veel bestanden.",
+        "De beveiligingscontroles zijn aangescherpt: externe links zijn beperkt tot http, https en mailto, en lokale databestanden kunnen alleen binnen de launcher-map worden gelezen of geschreven.",
+        "Versievergelijking, opschonen van instantienamen en CurseForge-downloadlinks gebruiken nu één gedeelde implementatie, zodat mods, modpacks en versie-installaties consistent werken.",
+        "Foutmeldingen en logs bevatten meer details, waardoor download- en instellingsproblemen makkelijker te diagnosticeren zijn."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.1-Setup.exe",
+        "file": "GPCL-1.10.1-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.1-linux-x64.tar.gz",
+      "linuxSha256": "4a6919d9c6ed814c4dd5b12e6aba6bd7e87939af372d10fcf339f11ca0b0c052",
+      "linuxSize": "100.8 MB"
+    },
     {
       "version": "1.10.0",
       "anchor": "v1-10-0",

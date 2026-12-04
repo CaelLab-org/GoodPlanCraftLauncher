@@ -2,6 +2,34 @@
     "Launcher": [
         {
             "name": "version",
+            "key": "1.10.1"
+        },
+        {
+            "name": "versiontitle",
+            "key": "更快的启动与更稳的下载"
+        },
+        {
+            "name": "versiontitle_en",
+            "key": "Faster startup and more reliable downloads"
+        },
+        {
+            "name": "versionlog",
+            "key": "启动器现在只加载当前使用的语言，启动更快、占用更低；界面脚本从约 4.4 MB 降到 0.35 MB。<br>界面图片和随包资源做了压缩，安装包和安装后的占用都更小。<br>下载改为先写临时文件，完整下载后再替换正式文件；取消、崩溃或断网都不会留下被当成已完成的半截文件。<br>下载失败会自动清理残留的临时文件，重新下载不受影响。<br>读取设置失败时会记录原因，不再静默跳过。<br>日志改为异步写入，下载大量文件时界面更不容易卡顿。<br>加强安全校验：外部链接只允许 http、https 和 mailto，本地数据文件只能读写启动器自己的目录。<br>版本比较、实例名清洗和 CurseForge 下载地址改为同一套实现，模组、整合包和版本安装的行为更一致。<br>错误提示和日志补充了更多细节，排查下载或设置问题时更容易定位原因。"
+        },
+        {
+            "name": "versionlog_en",
+            "key": "The launcher now loads only the language you are using. Startup is faster, memory use is lower, and the interface script shrank from about 4.4 MB to 0.35 MB.<br>Interface images and bundled assets were compressed, so the installer and the installed app take up less space.<br>Downloads now write to a temporary file and replace the final file only after the download finishes. Cancelling, crashing or losing the connection no longer leaves a half-written file that is treated as complete.<br>Temporary files from failed downloads are cleaned up automatically, so retrying is safe.<br>When reading settings fails, the launcher now records the reason in the log instead of ignoring it.<br>Logs are written asynchronously, so downloading many files is less likely to make the interface stutter.<br>Security checks were tightened: external links are limited to http, https and mailto, and local data files can only be accessed inside the launcher's own folder.<br>Version comparison, instance-name cleanup and CurseForge download links now use one shared implementation, so mods, modpacks and version installs behave consistently.<br>Error messages and logs now include more detail, making download and settings problems easier to diagnose."
+        },
+        {
+            "name": "linuxurl",
+            "key": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.1-linux-x64.tar.gz"
+        },
+        {
+            "name": "linuxsha256",
+            "key": "4a6919d9c6ed814c4dd5b12e6aba6bd7e87939af372d10fcf339f11ca0b0c052"
+        },
+        {
+            "name": "version",
             "key": "1.10.0"
         },
         {
