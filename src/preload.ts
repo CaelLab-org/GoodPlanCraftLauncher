@@ -6,154 +6,178 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 import { contextBridge, ipcRenderer } from 'electron';
 import type { GPCLApi } from './types';
 
-const initialI18n: GPCLApi['initialI18n'] = ipcRenderer.sendSync('get-i18n-info-sync');
+const initialI18n: GPCLApi['initialI18n'] = ipcRenderer.sendSync(CHANNELS.getI18nInfoSync);
 
 const gpclApi: GPCLApi = {
   initialI18n,
-  getGameDir: () => ipcRenderer.invoke('get-game-dir'),
-  getGameDirs: () => ipcRenderer.invoke('get-game-dirs'),
-  addGameDir: (dir: string) => ipcRenderer.invoke('add-game-dir', dir),
-  removeGameDir: (dir: string) => ipcRenderer.invoke('remove-game-dir', dir),
-  scanVersions: (gameDir: string, silent?: boolean) => ipcRenderer.invoke('scan-versions', gameDir, silent),
-  scanVersionEntries: (gameDir?: string, silent?: boolean) => ipcRenderer.invoke('scan-version-entries', gameDir, silent),
-  launch: (options) => ipcRenderer.invoke('launch-minecraft', options),
-  getVersionManifest: () => ipcRenderer.invoke('get-version-manifest'),
-  downloadVersion: (versionId: string, maxConcurrent: number) => ipcRenderer.invoke('download-version', versionId, maxConcurrent),
+  getGameDir: () => ipcRenderer.invoke(CHANNELS.getGameDir),
+  getGameDirs: () => ipcRenderer.invoke(CHANNELS.getGameDirs),
+  addGameDir: (dir: string) => ipcRenderer.invoke(CHANNELS.addGameDir, dir),
+  removeGameDir: (dir: string) => ipcRenderer.invoke(CHANNELS.removeGameDir, dir),
+  scanVersions: (gameDir: string, silent?: boolean) => ipcRenderer.invoke(CHANNELS.scanVersions, gameDir, silent),
+  scanVersionEntries: (gameDir?: string, silent?: boolean) => ipcRenderer.invoke(CHANNELS.scanVersionEntries, gameDir, silent),
+  launch: (options) => ipcRenderer.invoke(CHANNELS.launchMinecraft, options),
+  getVersionManifest: () => ipcRenderer.invoke(CHANNELS.getVersionManifest),
+  downloadVersion: (versionId: string, maxConcurrent: number) => ipcRenderer.invoke(CHANNELS.downloadVersion, versionId, maxConcurrent),
 
   onGameLog: (callback) => {
-    ipcRenderer.on('game-log', (_event, text) => callback(text));
+    const listener = (_event: any, text: string) => callback(text);
+    ipcRenderer.on(CHANNELS.gameLog, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.gameLog, listener);
   },
   onGameClosed: (callback) => {
-    ipcRenderer.on('game-closed', (_event, code) => callback(code));
+    const listener = (_event: any, code: number) => callback(code);
+    ipcRenderer.on(CHANNELS.gameClosed, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.gameClosed, listener);
   },
   onGameError: (callback) => {
-    ipcRenderer.on('game-error', (_event, message) => callback(message));
+    const listener = (_event: any, message: string) => callback(message);
+    ipcRenderer.on(CHANNELS.gameError, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.gameError, listener);
   },
   onDownloadProgress: (callback) => {
-    ipcRenderer.on('download-progress', (_event, data) => callback(data));
+    const listener = (_event: any, data: any) => callback(data);
+    ipcRenderer.on(CHANNELS.downloadProgress, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.downloadProgress, listener);
   },
   onConfirmCloseWhileDownloading: (callback) => {
-    ipcRenderer.on('confirm-close-while-downloading', () => callback());
+    const listener = () => callback();
+    ipcRenderer.on(CHANNELS.confirmCloseWhileDownloading, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.confirmCloseWhileDownloading, listener);
   },
 
-  getPlayerName: () => ipcRenderer.invoke('get-player-name'),
-  savePlayerName: (name: string) => ipcRenderer.invoke('save-player-name', name),
-  getPlayerNames: () => ipcRenderer.invoke('get-player-names'),
-  deletePlayerName: (name: string) => ipcRenderer.invoke('delete-player-name', name),
+  getPlayerName: () => ipcRenderer.invoke(CHANNELS.getPlayerName),
+  savePlayerName: (name: string) => ipcRenderer.invoke(CHANNELS.savePlayerName, name),
+  getPlayerNames: () => ipcRenderer.invoke(CHANNELS.getPlayerNames),
+  deletePlayerName: (name: string) => ipcRenderer.invoke(CHANNELS.deletePlayerName, name),
 
-  getGameStatus: () => ipcRenderer.invoke('get-game-status'),
-  getGameLogTail: () => ipcRenderer.invoke('get-game-log-tail'),
-  openGameLog: (gameDir?: string) => ipcRenderer.invoke('open-game-log', gameDir),
-  stopGame: () => ipcRenderer.invoke('stop-game'),
-  exportErrorReport: (info) => ipcRenderer.invoke('export-error-report', info),
-  analyzeCrash: (info) => ipcRenderer.invoke('analyze-crash', info),
+  getGameStatus: () => ipcRenderer.invoke(CHANNELS.getGameStatus),
+  getGameLogTail: () => ipcRenderer.invoke(CHANNELS.getGameLogTail),
+  openGameLog: (gameDir?: string) => ipcRenderer.invoke(CHANNELS.openGameLog, gameDir),
+  stopGame: () => ipcRenderer.invoke(CHANNELS.stopGame),
+  exportErrorReport: (info) => ipcRenderer.invoke(CHANNELS.exportErrorReport, info),
+  analyzeCrash: (info) => ipcRenderer.invoke(CHANNELS.analyzeCrash, info),
   onGameStatus: (callback) => {
-    ipcRenderer.on('game-status', (_event, status) => callback(status));
+    const listener = (_event: any, status: any) => callback(status);
+    ipcRenderer.on(CHANNELS.gameStatus, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.gameStatus, listener);
   },
   onGameCrashed: (callback) => {
-    ipcRenderer.on('game-crashed', (_event, info) => callback(info));
+    const listener = (_event: any, info: any) => callback(info);
+    ipcRenderer.on(CHANNELS.gameCrashed, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.gameCrashed, listener);
   },
-  showMessageDialog: (options) => ipcRenderer.invoke('show-message-dialog', options),
-  confirmCloseDownload: () => ipcRenderer.invoke('confirm-close-download'),
-  cancelDownloadOnly: () => ipcRenderer.invoke('cancel-download-only'),
-  cancelClose: () => ipcRenderer.invoke('cancel-close'),
-  checkJava: (versionId: string) => ipcRenderer.invoke('check-java', versionId),
-  listJavaRuntimes: () => ipcRenderer.invoke('list-java-runtimes'),
-
-  showJavaInstallDialog: (callback) => {
-    ipcRenderer.on('show-java-install-dialog', (_event, data) => callback(data));
-  },
-  selectJavaVersion: (data) => ipcRenderer.invoke('select-java-version', data),
-  installJava: (javaVersion: string) => ipcRenderer.invoke('install-java', javaVersion),
-  uninstallJava: (javaVersion: string) => ipcRenderer.invoke('uninstall-java', javaVersion),
+  showMessageDialog: (options) => ipcRenderer.invoke(CHANNELS.showMessageDialog, options),
+  confirmCloseDownload: () => ipcRenderer.invoke(CHANNELS.confirmCloseDownload),
+  cancelDownloadOnly: () => ipcRenderer.invoke(CHANNELS.cancelDownloadOnly),
+  cancelClose: () => ipcRenderer.invoke(CHANNELS.cancelClose),
+  checkJava: (versionId: string) => ipcRenderer.invoke(CHANNELS.checkJava, versionId),
+  listJavaRuntimes: () => ipcRenderer.invoke(CHANNELS.listJavaRuntimes),
 
   onJavaInstallDialog: (callback) => {
-    ipcRenderer.on('show-java-install-dialog', (_event, data) => callback(data));
+    const listener = (_event: any, data: any) => callback(data);
+    ipcRenderer.on(CHANNELS.showJavaInstallDialog, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.showJavaInstallDialog, listener);
   },
   onGameWindowCreated: (callback) => {
-    ipcRenderer.on('game-window-created', (_event, data) => callback(data));
+    const listener = (_event: any, data: any) => callback(data);
+    ipcRenderer.on(CHANNELS.gameWindowCreated, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.gameWindowCreated, listener);
   },
+  selectJavaVersion: (data) => ipcRenderer.invoke(CHANNELS.selectJavaVersion, data),
+  installJava: (javaVersion: string) => ipcRenderer.invoke(CHANNELS.installJava, javaVersion),
+  uninstallJava: (javaVersion: string) => ipcRenderer.invoke(CHANNELS.uninstallJava, javaVersion),
 
-  minimizeWindow: () => ipcRenderer.invoke('window-minimize'),
-  focusWindow: () => ipcRenderer.invoke('window-focus'),
-  closeWindow: () => ipcRenderer.invoke('window-close'),
-  getWindowState: () => ipcRenderer.invoke('get-window-state'),
+  minimizeWindow: () => ipcRenderer.invoke(CHANNELS.windowMinimize),
+  focusWindow: () => ipcRenderer.invoke(CHANNELS.windowFocus),
+  closeWindow: () => ipcRenderer.invoke(CHANNELS.windowClose),
+  getWindowState: () => ipcRenderer.invoke(CHANNELS.getWindowState),
   onWindowState: (callback) => {
-    ipcRenderer.on('window-state', (_event, state) => callback(state));
+    const listener = (_event: any, state: any) => callback(state);
+    ipcRenderer.on(CHANNELS.windowState, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.windowState, listener);
   },
-  createVersionInstance: (options) => ipcRenderer.invoke('create-version-instance', options),
-  deleteVersion: (versionId: string, root?: string) => ipcRenderer.invoke('delete-version', versionId, root),
-  getVersionSettings: (versionId: string, root?: string) => ipcRenderer.invoke('get-version-settings', versionId, root),
-  saveVersionSettings: (versionId: string, settings: any, root?: string) => ipcRenderer.invoke('save-version-settings', versionId, settings, root),
-  selectDirectory: () => ipcRenderer.invoke('select-directory'),
-  cancelLaunch: () => ipcRenderer.invoke('cancel-launch'),
-  checkForUpdates: (locale?: string) => ipcRenderer.invoke('check-for-updates', locale),
-  getAppVersion: () => ipcRenderer.invoke('get-app-version'),
-  openExternal: (url: string) => ipcRenderer.invoke('open-external', url),
-  openFolder: (folderPath: string) => ipcRenderer.invoke('open-folder', folderPath),
+  createVersionInstance: (options) => ipcRenderer.invoke(CHANNELS.createVersionInstance, options),
+  deleteVersion: (versionId: string, root?: string) => ipcRenderer.invoke(CHANNELS.deleteVersion, versionId, root),
+  getVersionSettings: (versionId: string, root?: string) => ipcRenderer.invoke(CHANNELS.getVersionSettings, versionId, root),
+  saveVersionSettings: (versionId: string, settings: any, root?: string) => ipcRenderer.invoke(CHANNELS.saveVersionSettings, versionId, settings, root),
+  selectDirectory: () => ipcRenderer.invoke(CHANNELS.selectDirectory),
+  cancelLaunch: () => ipcRenderer.invoke(CHANNELS.cancelLaunch),
+  checkForUpdates: (locale?: string) => ipcRenderer.invoke(CHANNELS.checkForUpdates, locale),
+  getAppVersion: () => ipcRenderer.invoke(CHANNELS.getAppVersion),
+  openExternal: (url: string) => ipcRenderer.invoke(CHANNELS.openExternal, url),
+  openFolder: (folderPath: string) => ipcRenderer.invoke(CHANNELS.openFolder, folderPath),
 
-  getSettings: () => ipcRenderer.invoke('get-settings'),
-  saveSettings: (settings) => ipcRenderer.invoke('save-settings', settings),
-  resetSettings: () => ipcRenderer.invoke('reset-settings'),
-  setLanguage: (code: string) => ipcRenderer.invoke('set-language', code),
-  getI18nInfo: () => ipcRenderer.invoke('get-i18n-info'),
-  completeWelcome: () => ipcRenderer.invoke('complete-welcome'),
-  getAvatar: () => ipcRenderer.invoke('get-avatar'),
-  chooseAvatar: () => ipcRenderer.invoke('choose-avatar'),
-  resetAvatar: () => ipcRenderer.invoke('reset-avatar'),
-  setDeveloperMode: (enabled: boolean) => ipcRenderer.invoke('set-developer-mode', enabled),
-  restartApp: () => ipcRenderer.invoke('restart-app'),
+  getSettings: () => ipcRenderer.invoke(CHANNELS.getSettings),
+  saveSettings: (settings) => ipcRenderer.invoke(CHANNELS.saveSettings, settings),
+  resetSettings: () => ipcRenderer.invoke(CHANNELS.resetSettings),
+  setLanguage: (code: string) => ipcRenderer.invoke(CHANNELS.setLanguage, code),
+  getI18nInfo: () => ipcRenderer.invoke(CHANNELS.getI18nInfo),
+  completeWelcome: () => ipcRenderer.invoke(CHANNELS.completeWelcome),
+  getAvatar: () => ipcRenderer.invoke(CHANNELS.getAvatar),
+  chooseAvatar: () => ipcRenderer.invoke(CHANNELS.chooseAvatar),
+  resetAvatar: () => ipcRenderer.invoke(CHANNELS.resetAvatar),
+  setDeveloperMode: (enabled: boolean) => ipcRenderer.invoke(CHANNELS.setDeveloperMode, enabled),
+  restartApp: () => ipcRenderer.invoke(CHANNELS.restartApp),
 
-  readJsonFile: (subPath: string, fileName: string) => ipcRenderer.invoke('read-json-file', subPath, fileName),
-  writeJsonFile: (subPath: string, fileName: string, data: any) => ipcRenderer.invoke('write-json-file', subPath, fileName, data),
+  readJsonFile: (subPath: string, fileName: string) => ipcRenderer.invoke(CHANNELS.readJsonFile, subPath, fileName),
+  writeJsonFile: (subPath: string, fileName: string, data: any) => ipcRenderer.invoke(CHANNELS.writeJsonFile, subPath, fileName, data),
 
-  selectVersionFolder: () => ipcRenderer.invoke('select-version-folder'),
-  selectVersionArchive: () => ipcRenderer.invoke('select-version-archive'),
-  installLocalVersion: (sourcePath: string) => ipcRenderer.invoke('install-local-version', sourcePath),
-  getForgeVersions: (mcVersion: string) => ipcRenderer.invoke('get-forge-versions', mcVersion),
-  getFabricVersions: (mcVersion: string) => ipcRenderer.invoke('get-fabric-versions', mcVersion),
-  getNeoForgeVersions: (mcVersion: string) => ipcRenderer.invoke('get-neoforge-versions', mcVersion),
-  getOptiFineVersions: (mcVersion: string) => ipcRenderer.invoke('get-optifine-versions', mcVersion),
+  selectVersionFolder: () => ipcRenderer.invoke(CHANNELS.selectVersionFolder),
+  selectVersionArchive: () => ipcRenderer.invoke(CHANNELS.selectVersionArchive),
+  installLocalVersion: (sourcePath: string) => ipcRenderer.invoke(CHANNELS.installLocalVersion, sourcePath),
+  getForgeVersions: (mcVersion: string) => ipcRenderer.invoke(CHANNELS.getForgeVersions, mcVersion),
+  getFabricVersions: (mcVersion: string) => ipcRenderer.invoke(CHANNELS.getFabricVersions, mcVersion),
+  getNeoForgeVersions: (mcVersion: string) => ipcRenderer.invoke(CHANNELS.getNeoforgeVersions, mcVersion),
+  getOptiFineVersions: (mcVersion: string) => ipcRenderer.invoke(CHANNELS.getOptifineVersions, mcVersion),
   downloadWithModLoader: (versionId: string, loaderType: string, loaderVersion: string, maxConcurrent: number, options?: any) =>
-    ipcRenderer.invoke('download-with-modloader', versionId, loaderType, loaderVersion, maxConcurrent, options),
+    ipcRenderer.invoke(CHANNELS.downloadWithModloader, versionId, loaderType, loaderVersion, maxConcurrent, options),
 
-  getVersionConfig: (versionId: string, root?: string) => ipcRenderer.invoke('get-version-config', versionId, root),
-  getVersionDisplayName: (versionId: string, root?: string) => ipcRenderer.invoke('get-version-display-name', versionId, root),
-  getLaunchDisplayName: (versionId: string, root?: string) => ipcRenderer.invoke('get-launch-display-name', versionId, root),
+  getVersionConfig: (versionId: string, root?: string) => ipcRenderer.invoke(CHANNELS.getVersionConfig, versionId, root),
+  getVersionDisplayName: (versionId: string, root?: string) => ipcRenderer.invoke(CHANNELS.getVersionDisplayName, versionId, root),
+  getLaunchDisplayName: (versionId: string, root?: string) => ipcRenderer.invoke(CHANNELS.getLaunchDisplayName, versionId, root),
 
-  modsSearch: (options) => ipcRenderer.invoke('mods-search', options),
-  getModSources: () => ipcRenderer.invoke('get-mod-sources'),
-  modsVersions: (options) => ipcRenderer.invoke('mods-versions', options),
-  modsProjectInfo: (options) => ipcRenderer.invoke('mods-project-info', options),
-  modsInstall: (options) => ipcRenderer.invoke('mods-install', options),
-  modsInstallDirect: (options) => ipcRenderer.invoke('mods-install-direct', options),
-  modpackInstall: (options) => ipcRenderer.invoke('modpack-install', options),
-  curseforgeLookup: (options) => ipcRenderer.invoke('mods-curseforge-lookup', options),
-  getModsDir: (versionId?: string, root?: string) => ipcRenderer.invoke('get-mods-dir', versionId, root),
-  getVersionInfo: (versionId: string, root?: string) => ipcRenderer.invoke('get-version-info', versionId, root),
-  listInstalledVersions: () => ipcRenderer.invoke('list-installed-versions'),
+  modsSearch: (options) => ipcRenderer.invoke(CHANNELS.modsSearch, options),
+  getModSources: () => ipcRenderer.invoke(CHANNELS.getModSources),
+  modsVersions: (options) => ipcRenderer.invoke(CHANNELS.modsVersions, options),
+  modsProjectInfo: (options) => ipcRenderer.invoke(CHANNELS.modsProjectInfo, options),
+  modsInstall: (options) => ipcRenderer.invoke(CHANNELS.modsInstall, options),
+  modsInstallDirect: (options) => ipcRenderer.invoke(CHANNELS.modsInstallDirect, options),
+  modpackInstall: (options) => ipcRenderer.invoke(CHANNELS.modpackInstall, options),
+  curseforgeLookup: (options) => ipcRenderer.invoke(CHANNELS.modsCurseforgeLookup, options),
+  getModsDir: (versionId?: string, root?: string) => ipcRenderer.invoke(CHANNELS.getModsDir, versionId, root),
+  getVersionInfo: (versionId: string, root?: string) => ipcRenderer.invoke(CHANNELS.getVersionInfo, versionId, root),
+  listInstalledVersions: () => ipcRenderer.invoke(CHANNELS.listInstalledVersions),
   onModDownloadProgress: (callback) => {
-    ipcRenderer.on('mod-download-progress', (_event, data) => callback(data));
+    const listener = (_event: any, data: any) => callback(data);
+    ipcRenderer.on(CHANNELS.modDownloadProgress, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.modDownloadProgress, listener);
   },
   onInstallStage: (callback) => {
-    ipcRenderer.on('install-stage', (_event, data) => callback(data));
+    const listener = (_event: any, data: any) => callback(data);
+    ipcRenderer.on(CHANNELS.installStage, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.installStage, listener);
   },
 
-  getSystemMemory: () => ipcRenderer.invoke('get-system-memory'),
-  getLicenseText: () => ipcRenderer.invoke('get-license-text'),
-  getRuntimeInfo: () => ipcRenderer.invoke('get-runtime-info'),
+  getSystemMemory: () => ipcRenderer.invoke(CHANNELS.getSystemMemory),
+  getLicenseText: () => ipcRenderer.invoke(CHANNELS.getLicenseText),
+  getRuntimeInfo: () => ipcRenderer.invoke(CHANNELS.getRuntimeInfo),
 
-  downloadUpdate: (version: string, manual?: boolean) => ipcRenderer.invoke('download-update', version, !!manual),
-  cancelUpdateDownload: () => ipcRenderer.invoke('cancel-update-download'),
-  installUpdate: (installerPath: string, relaunch: boolean) => ipcRenderer.invoke('install-update', installerPath, relaunch),
-  setUpdateShutdownHook: (installerPath: string, relaunch?: boolean) => ipcRenderer.invoke('set-update-shutdown-hook', installerPath, !!relaunch),
-  getUpdateState: () => ipcRenderer.invoke('get-update-state'),
+  downloadUpdate: (version: string, manual?: boolean) => ipcRenderer.invoke(CHANNELS.downloadUpdate, version, !!manual),
+  cancelUpdateDownload: () => ipcRenderer.invoke(CHANNELS.cancelUpdateDownload),
+  installUpdate: (installerPath: string, relaunch: boolean) => ipcRenderer.invoke(CHANNELS.installUpdate, installerPath, relaunch),
+  setUpdateShutdownHook: (installerPath: string, relaunch?: boolean) => ipcRenderer.invoke(CHANNELS.setUpdateShutdownHook, installerPath, !!relaunch),
+  getUpdateState: () => ipcRenderer.invoke(CHANNELS.getUpdateState),
 
   onUpdateDownloadProgress: (callback) => {
-    ipcRenderer.on('update-download-progress', (_event, data) => callback(data));
+    const listener = (_event: any, data: any) => callback(data);
+    ipcRenderer.on(CHANNELS.updateDownloadProgress, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.updateDownloadProgress, listener);
   },
 
   /**
@@ -163,26 +187,28 @@ const gpclApi: GPCLApi = {
    * 表现是关掉游戏后面板一直显示「运行中」、启动过一次之后再登录正版没有反应。别加进来。
    */
   removeAllListeners: () => {
-    ipcRenderer.removeAllListeners('confirm-close-while-downloading');
-    ipcRenderer.removeAllListeners('game-window-created');
-    ipcRenderer.removeAllListeners('update-download-progress');
+    ipcRenderer.removeAllListeners(CHANNELS.confirmCloseWhileDownloading);
+    ipcRenderer.removeAllListeners(CHANNELS.gameWindowCreated);
+    ipcRenderer.removeAllListeners(CHANNELS.updateDownloadProgress);
     // download-progress 在 launch / java-panel 里只在启动时注册一次，清掉就没人补回来
   },
 
-  startMicrosoftAuth: () => ipcRenderer.invoke('start-microsoft-auth'),
-  cancelMicrosoftAuth: () => ipcRenderer.invoke('cancel-microsoft-auth'),
-  openMicrosoftAuthBrowser: () => ipcRenderer.invoke('open-microsoft-auth-browser'),
-  getMicrosoftAuth: () => ipcRenderer.invoke('get-microsoft-auth'),
-  logoutMicrosoftAuth: () => ipcRenderer.invoke('logout-microsoft-auth'),
-  listMicrosoftAccounts: () => ipcRenderer.invoke('list-microsoft-accounts'),
-  switchMicrosoftAccount: (uuid: string) => ipcRenderer.invoke('switch-microsoft-account', uuid),
-  removeMicrosoftAccount: (uuid: string) => ipcRenderer.invoke('remove-microsoft-account', uuid),
-  getMicrosoftAvatar: (uuid: string, refresh?: boolean) => ipcRenderer.invoke('get-microsoft-avatar', uuid, !!refresh),
-  refreshMicrosoftAuth: () => ipcRenderer.invoke('refresh-microsoft-auth'),
-  validateMicrosoftAuth: () => ipcRenderer.invoke('validate-microsoft-auth'),
-  mcServerBind: (code: string) => ipcRenderer.invoke('mc-server-bind', code),
+  startMicrosoftAuth: () => ipcRenderer.invoke(CHANNELS.startMicrosoftAuth),
+  cancelMicrosoftAuth: () => ipcRenderer.invoke(CHANNELS.cancelMicrosoftAuth),
+  openMicrosoftAuthBrowser: () => ipcRenderer.invoke(CHANNELS.openMicrosoftAuthBrowser),
+  getMicrosoftAuth: () => ipcRenderer.invoke(CHANNELS.getMicrosoftAuth),
+  logoutMicrosoftAuth: () => ipcRenderer.invoke(CHANNELS.logoutMicrosoftAuth),
+  listMicrosoftAccounts: () => ipcRenderer.invoke(CHANNELS.listMicrosoftAccounts),
+  switchMicrosoftAccount: (uuid: string) => ipcRenderer.invoke(CHANNELS.switchMicrosoftAccount, uuid),
+  removeMicrosoftAccount: (uuid: string) => ipcRenderer.invoke(CHANNELS.removeMicrosoftAccount, uuid),
+  getMicrosoftAvatar: (uuid: string, refresh?: boolean) => ipcRenderer.invoke(CHANNELS.getMicrosoftAvatar, uuid, !!refresh),
+  refreshMicrosoftAuth: () => ipcRenderer.invoke(CHANNELS.refreshMicrosoftAuth),
+  validateMicrosoftAuth: () => ipcRenderer.invoke(CHANNELS.validateMicrosoftAuth),
+  mcServerBind: (code: string) => ipcRenderer.invoke(CHANNELS.mcServerBind, code),
   onMicrosoftAuthResult: (callback) => {
-    ipcRenderer.on('microsoft-auth-result', (_event, result) => callback(result));
+    const listener = (_event: any, result: any) => callback(result);
+    ipcRenderer.on(CHANNELS.microsoftAuthResult, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.microsoftAuthResult, listener);
   },
 };
 

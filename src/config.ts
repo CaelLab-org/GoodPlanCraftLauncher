@@ -6,6 +6,8 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 
 // __IMPORTS_BEGIN__
 import { BrowserWindow, app, ipcMain } from 'electron';
@@ -13,7 +15,9 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-import { getLocale, getLocaleMeta, getSystemLocale, initI18n, isSupportedLocale, t, translateText } from './i18n';
+import { getDictionary, getLocale, getLocaleMeta, getSystemLocale, initI18n, isSupportedLocale, registerDictionary, resolveLocale, t, translateText } from './i18n';
+import { loadLocaleDictionary } from './i18n-loader';
+import { parseIni, stringifyIni } from './shared';
 // __IMPORTS_END__
 
 export function computeAutoMemoryMB(totalBytes: number = os.totalmem(), freeBytes: number = os.freemem()): number {
@@ -146,57 +150,6 @@ export const DEFAULT_SETTINGS = {
 };
 
 
-export function parseIni(text: string): any {
-  const result: any = {};
-  let currentSection: string | null = null;
-  const lines = text.split(/\r?\n/);
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith(';') || trimmed.startsWith('#')) {
-      continue;
-    }
-    const sectionMatch = trimmed.match(/^\[(.+)\]$/);
-    if (sectionMatch) {
-      currentSection = sectionMatch[1].toLowerCase();
-      if (!result[currentSection]) {
-        result[currentSection] = {};
-      }
-      continue;
-    }
-    const keyValueMatch = trimmed.match(/^([^=]+)=(.*)$/);
-    if (keyValueMatch && currentSection) {
-      const key = keyValueMatch[1].trim();
-      let value: any = keyValueMatch[2].trim();
-      if (value.toLowerCase() === 'true') {
-        value = true;
-      } else if (value.toLowerCase() === 'false') {
-        value = false;
-      } else {
-        const num = Number(value);
-        if (!isNaN(num)) {
-          value = num;
-        }
-      }
-      result[currentSection][key] = value;
-    }
-  }
-  return result;
-}
-
-
-export function stringifyIni(obj: any): string {
-  let result = '';
-  for (const [section, sectionData] of Object.entries(obj)) {
-    result += `[${section}]\n`;
-    for (const [key, value] of Object.entries(sectionData as Record<string, any>)) {
-      result += `${key}=${value}\n`;
-    }
-    result += '\n';
-  }
-  return result.trim();
-}
-
-
 export function mergeWithDefaults(settings: any): any {
   const merged = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
   for (const [section, sectionData] of Object.entries(settings)) {
@@ -212,33 +165,52 @@ export function mergeWithDefaults(settings: any): any {
 }
 
 
+let settingsCache: any = null;
+let settingsCacheMtime: number = -1;
+let settingsCacheSize: number = -1;
+
+function cloneSettings(value: any): any {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function settingsFilePath(): string {
+  return path.join(BASE_DIR, 'gpcl', 'config', 'setting.ini');
+}
+
 export function loadSettings(): any {
   try {
-    const configPath = path.join(BASE_DIR, 'gpcl', 'config', 'setting.ini');
-    if (fs.existsSync(configPath)) {
-      const content = fs.readFileSync(configPath, 'utf8');
-      const parsed = parseIni(content);
-      const merged = mergeWithDefaults(parsed);
-      writeLog('配置已加载');
-      return merged;
+    const configPath: string = settingsFilePath();
+    const stat = fs.statSync(configPath);
+    if (settingsCache && stat.mtimeMs === settingsCacheMtime && stat.size === settingsCacheSize) {
+      return cloneSettings(settingsCache);
     }
+    const merged = mergeWithDefaults(parseIni(fs.readFileSync(configPath, 'utf8')));
+    settingsCache = cloneSettings(merged);
+    settingsCacheMtime = stat.mtimeMs;
+    settingsCacheSize = stat.size;
+    return merged;
   } catch (e: any) {
-    writeLog(`加载配置失败: ${e.message}`);
+    if (e && e.code !== 'ENOENT') writeLog(`加载配置失败: ${e.message}`);
   }
-  writeLog('使用默认配置');
-  return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+  return cloneSettings(DEFAULT_SETTINGS);
 }
 
 
 export function saveSettings(settings: any): boolean {
   try {
     const configDir = path.join(BASE_DIR, 'gpcl', 'config');
-    const configPath = path.join(configDir, 'setting.ini');
+    const configPath = settingsFilePath();
     if (!fs.existsSync(configDir)) {
       fs.mkdirSync(configDir, { recursive: true });
     }
     const content = stringifyIni(settings);
     fs.writeFileSync(configPath, content, 'utf8');
+    try {
+      const stat = fs.statSync(configPath);
+      settingsCache = cloneSettings(settings);
+      settingsCacheMtime = stat.mtimeMs;
+      settingsCacheSize = stat.size;
+    } catch {}
     writeLog('配置已保存');
     return true;
   } catch (e: any) {
@@ -249,6 +221,7 @@ export function saveSettings(settings: any): boolean {
 
 
 export function initPaths(): void {
+  closeLogStream();
   BASE_DIR = app.getPath('userData');
   GAME_DIR = path.join(BASE_DIR, '.minecraft');
   CACHE_DIR = path.join(BASE_DIR, 'gpcl', 'cache');
@@ -304,14 +277,21 @@ export function readLanguagePreference(): string {
 }
 
 
+function applyLanguagePreference(preference: string): void {
+  const tags: string[] = getSystemLanguageTags();
+  const locale: string = resolveLocale(preference, tags);
+  registerDictionary(locale, loadLocaleDictionary(locale));
+  initI18n(preference, tags);
+}
+
+
 export function applyLanguageFromSettings(settings: any): void {
-  const preference: string = String(settings?.general?.language || 'auto');
-  initI18n(preference, getSystemLanguageTags());
+  applyLanguagePreference(String(settings?.general?.language || 'auto'));
 }
 
 
 export function initLanguage(): void {
-  initI18n(readLanguagePreference(), getSystemLanguageTags());
+  applyLanguagePreference(readLanguagePreference());
 }
 
 
@@ -457,18 +437,18 @@ export function removeExtraGameDir(dir: string): boolean {
 }
 
 
-ipcMain.handle('get-game-dirs', () => ({
+ipcMain.handle(CHANNELS.getGameDirs, () => ({
   success: true,
   dirs: getGameDirEntries(),
   installDir: GAME_DIR
 }));
 
-ipcMain.handle('add-game-dir', (_: any, dir: string) => {
+ipcMain.handle(CHANNELS.addGameDir, (_: any, dir: string) => {
   const success: boolean = addExtraGameDir(dir);
   return { success, path: normalizeGameDir(dir), dirs: getGameDirEntries(), installDir: GAME_DIR };
 });
 
-ipcMain.handle('remove-game-dir', (_: any, dir: string) => {
+ipcMain.handle(CHANNELS.removeGameDir, (_: any, dir: string) => {
   const success: boolean = removeExtraGameDir(dir);
   return { success, dirs: getGameDirEntries(), installDir: GAME_DIR };
 });
@@ -659,25 +639,56 @@ export function cleanupExpiredLogs(): void {
 APP_VERSION = require('./package.json').version;
 
 
+let logStream: fs.WriteStream | null = null;
+const pendingLogLines: string[] = [];
+
+function ensureLogStream(): fs.WriteStream | null {
+  if (logStream) return logStream;
+  if (!LOG_FILE) return null;
+  try {
+    logStream = fs.createWriteStream(LOG_FILE, { flags: 'a' });
+    logStream.on('error', (error: any) => {
+      console.error(`[${formatTimestamp()}] 日志流写入失败:`, error);
+      logStream = null;
+    });
+    if (pendingLogLines.length > 0) {
+      const lines: string[] = pendingLogLines.splice(0);
+      for (const line of lines) logStream.write(line);
+    }
+  } catch (error: any) {
+    console.error(`[${formatTimestamp()}] 创建日志流失败:`, error);
+    logStream = null;
+  }
+  return logStream;
+}
+
+export function closeLogStream(): void {
+  if (!logStream) return;
+  try { logStream.end(); } catch {}
+  logStream = null;
+}
+
+// 日志一律走流式异步写盘：下载几千个文件时，appendFileSync 会把主进程事件循环卡住。
 export function writeLog(message: string): void {
   const timestamp = formatTimestamp();
   const localized: string = translateText(message);
   const logLine = `[${timestamp}] ${localized}\n`;
-  try {
-    if (LOG_FILE) {
-      fs.appendFileSync(LOG_FILE, logLine, 'utf8');
-    }
-    console.log(`[${timestamp}] LOG:`, localized);
-  } catch (e) {
-    console.error(`[${formatTimestamp()}] 写入日志失败:`, e);
+  console.log(`[${timestamp}] LOG:`, localized);
+  const stream: fs.WriteStream | null = ensureLogStream();
+  if (stream) {
+    stream.write(logLine);
+  } else if (pendingLogLines.length < 10000) {
+    pendingLogLines.push(logLine);
   }
 }
+
+app.on('will-quit', () => closeLogStream());
 
 
 export let currentSettings: any = null;
 
 
-ipcMain.handle('get-settings', () => {
+ipcMain.handle(CHANNELS.getSettings, () => {
   if (!currentSettings) {
     currentSettings = loadSettings();
   }
@@ -693,7 +704,7 @@ function syncWindowBackground(event: any): void {
 }
 
 
-ipcMain.handle('save-settings', (event: any, settings: any) => {
+ipcMain.handle(CHANNELS.saveSettings, (event: any, settings: any) => {
   currentSettings = mergeWithDefaults(settings);
   if (currentSettings.download?.installDir) {
     currentSettings.download.installDir = normalizeGameDir(currentSettings.download.installDir);
@@ -706,7 +717,7 @@ ipcMain.handle('save-settings', (event: any, settings: any) => {
 });
 
 
-ipcMain.handle('reset-settings', (event: any) => {
+ipcMain.handle(CHANNELS.resetSettings, (event: any) => {
   currentSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
   const success: boolean = saveSettings(currentSettings);
   applyInstallDir();
@@ -716,9 +727,9 @@ ipcMain.handle('reset-settings', (event: any) => {
 });
 
 
-ipcMain.handle('set-language', (_: any, code: string) => {
+ipcMain.handle(CHANNELS.setLanguage, (_: any, code: string) => {
   if (code !== 'auto' && !isSupportedLocale(code)) {
-    return { success: false, locale: getLocale() };
+    return { success: false, locale: getLocale(), dictionary: getDictionary() };
   }
   if (!currentSettings) {
     currentSettings = loadSettings();
@@ -727,18 +738,19 @@ ipcMain.handle('set-language', (_: any, code: string) => {
   currentSettings.general.language = code;
   const success: boolean = saveSettings(currentSettings);
   applyLanguageFromSettings(currentSettings);
-  return { success, locale: getLocale() };
+  return { success, locale: getLocale(), dictionary: getDictionary() };
 });
 
 
-ipcMain.handle('get-i18n-info', () => ({
+ipcMain.handle(CHANNELS.getI18nInfo, () => ({
   locale: getLocale(),
   systemLocale: getSystemLocale(),
-  firstRun
+  firstRun,
+  dictionary: getDictionary()
 }));
 
 // 预加载脚本在页面脚本之前同步取一次，界面首帧就能用对语言和主题，不会先画一遍默认的英文深色界面
-ipcMain.on('get-i18n-info-sync', (event: any) => {
+ipcMain.on(CHANNELS.getI18nInfoSync, (event: any) => {
   if (!currentSettings) {
     currentSettings = loadSettings();
   }
@@ -751,11 +763,12 @@ ipcMain.on('get-i18n-info-sync', (event: any) => {
     style: currentSettings.appearance?.style || 'advanced',
     scale: currentSettings.appearance?.scale || '100',
     skipSplash: currentSettings.appearance?.skipSplash === true,
-    platform: process.platform
+    platform: process.platform,
+    dictionary: getDictionary(getLocale())
   };
 });
 
-ipcMain.handle('complete-welcome', () => {
+ipcMain.handle(CHANNELS.completeWelcome, () => {
   if (!currentSettings) {
     currentSettings = loadSettings();
   }

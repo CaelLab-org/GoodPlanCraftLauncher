@@ -122,7 +122,7 @@ export async function updateSettingsBadge(): Promise<void> {
 
 export async function loadSettings(): Promise<any> {
   try {
-    return await gpcl.getSettings();
+    return await window.gpcl.getSettings();
   } catch (e: any) {
     console.error('加载设置失败:', e);
     return {
@@ -199,14 +199,14 @@ export function applyStyle(style: string): void {
 export async function saveStyleSetting(style: string): Promise<void> {
   const settings = await loadSettings();
   settings.appearance.style = style;
-  await gpcl.saveSettings(settings);
+  await window.gpcl.saveSettings(settings);
 }
 
 
 export async function saveThemeSetting(theme: string): Promise<void> {
   const settings = await loadSettings();
   settings.appearance.theme = theme;
-  await gpcl.saveSettings(settings);
+  await window.gpcl.saveSettings(settings);
 }
 
 
@@ -256,7 +256,7 @@ export function applyScale(scale: string): void {
 export async function saveScaleSetting(scale: string): Promise<void> {
   const settings = await loadSettings();
   settings.appearance.scale = scale;
-  await gpcl.saveSettings(settings);
+  await window.gpcl.saveSettings(settings);
 }
 
 

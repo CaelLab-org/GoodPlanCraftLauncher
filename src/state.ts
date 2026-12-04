@@ -33,7 +33,15 @@ export let isJavaDownloading: boolean = false;
 
 export let MAX_CONCURRENT: number = 128;
 
-export let downloadQueue: any[] = [];
+export interface DownloadTask {
+  sources: string[];
+  dest: string;
+  label: string;
+  resolve: () => void;
+  reject: (reason?: any) => void;
+}
+
+export let downloadQueue: DownloadTask[] = [];
 
 export let activeDownloads: number = 0;
 
@@ -83,7 +91,7 @@ export function setIsJavaDownloading(value: boolean): void { isJavaDownloading =
 export function setMaxConcurrent(value: number): void { MAX_CONCURRENT = value; }
 
 /** 跨模块写入用：downloadQueue 归本模块所有，其它模块只能经此写入 */
-export function setDownloadQueue(value: any[]): void { downloadQueue = value; }
+export function setDownloadQueue(value: DownloadTask[]): void { downloadQueue = value; }
 
 /** 跨模块写入用：activeDownloads 归本模块所有，其它模块只能经此写入 */
 export function setActiveDownloads(value: number): void { activeDownloads = value; }

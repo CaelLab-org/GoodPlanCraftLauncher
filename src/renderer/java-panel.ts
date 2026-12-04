@@ -283,5 +283,5 @@ export async function saveJavaMirrorSettings(mirror: string, customUrl: string):
   const settings = await loadSettings();
   settings.download.javaMirror = mirror;
   settings.download.customJavaMirror = customUrl;
-  await gpcl.saveSettings(settings);
+  await window.gpcl.saveSettings(settings);
 }

@@ -6,6 +6,8 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 
 // __IMPORTS_BEGIN__
 import { BrowserWindow, Menu, app, dialog, ipcMain, nativeImage, shell } from 'electron';
@@ -22,6 +24,24 @@ import { isDeveloperMode, isDownloading, isJavaDownloading } from './state';
 // __IMPORTS_END__
 
 export let mainWindow: BrowserWindow | null;
+
+export function openExternalSafe(url: string): boolean {
+  const value: string = String(url || '').trim();
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:' && parsed.protocol !== 'mailto:') {
+      writeLog(`[外部链接] 已拒绝非 http(s) 协议: ${value}`);
+      return false;
+    }
+    shell.openExternal(value);
+    writeLog(`[外部链接] 已打开: ${value}`);
+    return true;
+  } catch (e: any) {
+    writeLog(`[外部链接] 打开失败: ${e.message}`);
+    return false;
+  }
+}
+
 
 export function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -44,23 +64,8 @@ export function createWindow(): void {
   });
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
-    try {
-      shell.openExternal(details.url);
-      writeLog(`[外部链接] 通过 window.open 拦截并打开: ${details.url}`);
-    } catch (e: any) {
-      writeLog(`[外部链接] 打开失败: ${e.message}`);
-    }
+    openExternalSafe(details.url);
     return { action: 'deny' };
-  });
-
-  mainWindow.webContents.on('new-window', (event: any, url: string) => {
-    event.preventDefault();
-    try {
-      shell.openExternal(url);
-      writeLog(`[外部链接] 通过 new-window 拦截并打开: ${url}`);
-    } catch (e: any) {
-      writeLog(`[外部链接] 打开失败: ${e.message}`);
-    }
   });
 
   try { Menu.setApplicationMenu(null); } catch (e) {}
@@ -71,7 +76,7 @@ export function createWindow(): void {
 
   const sendWindowState = (): void => {
     if (!mainWindow) return;
-    mainWindow.webContents.send('window-state', {
+    mainWindow.webContents.send(CHANNELS.windowState, {
       maximized: mainWindow.isMaximized(),
       fullScreen: mainWindow.isFullScreen()
     });
@@ -84,7 +89,7 @@ export function createWindow(): void {
   mainWindow.on('close', (event: any) => {
     if (isDownloading || isJavaDownloading) {
       event.preventDefault();
-      mainWindow!.webContents.send('confirm-close-while-downloading');
+      mainWindow!.webContents.send(CHANNELS.confirmCloseWhileDownloading);
     }
   });
 
@@ -128,13 +133,13 @@ export function createGPCLShortcut(): void {
 }
 
 
-ipcMain.handle('get-window-state', () => ({
+ipcMain.handle(CHANNELS.getWindowState, () => ({
   maximized: mainWindow ? mainWindow.isMaximized() : false,
   fullScreen: mainWindow ? mainWindow.isFullScreen() : false
 }));
 
 
-ipcMain.handle('show-message-dialog', async (_: any, options: any) => {
+ipcMain.handle(CHANNELS.showMessageDialog, async (_: any, options: any) => {
   if (!mainWindow) return { success: false };
   const buttons: string[] = Array.isArray(options.buttons)
     ? options.buttons.map((button: string) => translateText(button))
@@ -153,20 +158,33 @@ ipcMain.handle('show-message-dialog', async (_: any, options: any) => {
 });
 
 
-ipcMain.handle('open-external', (_: any, url: string) => { try { shell.openExternal(url); return { success: true }; } catch (e: any) { writeLog('[外部链接] 打开失败: ' + e.message); return { success: false, error: e.message }; } });
+ipcMain.handle(CHANNELS.openExternal, (_: any, url: string) => ({ success: openExternalSafe(url) }));
 
 
-ipcMain.handle('open-folder', async (_: any, folderPath: string) => { try { if (!fs.existsSync(folderPath)) fs.mkdirSync(folderPath, { recursive: true }); await shell.openPath(folderPath); return { success: true }; } catch (e: any) { writeLog('[文件夹] 打开失败: ' + e.message); return { success: false, error: e.message }; } });
+ipcMain.handle(CHANNELS.openFolder, async (_: any, folderPath: string) => {
+  const target: string = String(folderPath || '').trim();
+  if (!target || !path.isAbsolute(target)) {
+    return { success: false, error: 'invalid path' };
+  }
+  try {
+    if (!fs.existsSync(target)) fs.mkdirSync(target, { recursive: true });
+    await shell.openPath(target);
+    return { success: true };
+  } catch (e: any) {
+    writeLog('[文件夹] 打开失败: ' + e.message);
+    return { success: false, error: e.message };
+  }
+});
 
 // ========== Microsoft 正版登录 ==========
 
-ipcMain.handle('window-minimize', () => {
+ipcMain.handle(CHANNELS.windowMinimize, () => {
   if (mainWindow) mainWindow.minimize();
   return { success: true };
 });
 
 
-ipcMain.handle('window-focus', () => {
+ipcMain.handle(CHANNELS.windowFocus, () => {
   if (mainWindow) {
     if (mainWindow.isMinimized()) {
       mainWindow.restore();
@@ -178,13 +196,13 @@ ipcMain.handle('window-focus', () => {
 });
 
 
-ipcMain.handle('window-close', () => {
+ipcMain.handle(CHANNELS.windowClose, () => {
   if (mainWindow) mainWindow.close();
   return { success: true };
 });
 
 
-ipcMain.handle('select-directory', async () => {
+ipcMain.handle(CHANNELS.selectDirectory, async () => {
   const result = await dialog.showOpenDialog(mainWindow!, {
     properties: ['openDirectory']
   });
@@ -247,12 +265,12 @@ function compressAvatar(source: Buffer): Buffer | null {
   }
 }
 
-ipcMain.handle('get-avatar', () => {
+ipcMain.handle(CHANNELS.getAvatar, () => {
   const absolute: string = resolveStoredAvatar();
   return { success: true, path: absolute, url: absolute ? pathToFileURL(absolute).href : '' };
 });
 
-ipcMain.handle('reset-avatar', () => {
+ipcMain.handle(CHANNELS.resetAvatar, () => {
   try {
     const file: string = avatarConfigPath();
     if (fs.existsSync(file)) fs.unlinkSync(file);
@@ -263,7 +281,7 @@ ipcMain.handle('reset-avatar', () => {
   }
 });
 
-ipcMain.handle('choose-avatar', async () => {
+ipcMain.handle(CHANNELS.chooseAvatar, async () => {
   if (!mainWindow) return { success: false, error: t('ui.window_is_not_ready') };
 
   const picked = await dialog.showOpenDialog(mainWindow, {
@@ -336,10 +354,23 @@ ipcMain.handle('choose-avatar', async () => {
 });
 
 
-ipcMain.handle('read-json-file', async (_, subPath: string, fileName: string) => {
+function resolveUserDataJsonPath(subPath: string, fileName: string): string | null {
+  const name: string = String(fileName || '').trim();
+  if (!name) return null;
+  const root: string = path.resolve(BASE_DIR, 'gpcl');
+  const filePath: string = path.resolve(root, String(subPath || ''), name);
+  if (!filePath.startsWith(root + path.sep)) {
+    writeLog(`[文件] 已拒绝越界路径: ${subPath}/${fileName}`);
+    return null;
+  }
+  return filePath;
+}
+
+
+ipcMain.handle(CHANNELS.readJsonFile, async (_, subPath: string, fileName: string) => {
   try {
-    const dir: string = path.join(BASE_DIR, 'gpcl', subPath);
-    const filePath: string = path.join(dir, fileName);
+    const filePath: string | null = resolveUserDataJsonPath(subPath, fileName);
+    if (!filePath) return null;
     if (!fs.existsSync(filePath)) {
       return null;
     }
@@ -352,10 +383,11 @@ ipcMain.handle('read-json-file', async (_, subPath: string, fileName: string) =>
 });
 
 
-ipcMain.handle('write-json-file', async (_, subPath: string, fileName: string, data: any) => {
+ipcMain.handle(CHANNELS.writeJsonFile, async (_, subPath: string, fileName: string, data: any) => {
   try {
-    const dir: string = path.join(BASE_DIR, 'gpcl', subPath);
-    const filePath: string = path.join(dir, fileName);
+    const filePath: string | null = resolveUserDataJsonPath(subPath, fileName);
+    if (!filePath) return false;
+    const dir: string = path.dirname(filePath);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
@@ -461,10 +493,10 @@ export function trimWorkingSets(): Promise<{ beforeMB: number; afterMB: number; 
 }
 
 
-ipcMain.handle('get-system-memory', () => getSystemMemoryInfo());
+ipcMain.handle(CHANNELS.getSystemMemory, () => getSystemMemoryInfo());
 
 
-ipcMain.handle('get-license-text', () => {
+ipcMain.handle(CHANNELS.getLicenseText, () => {
   try {
     const localPath: string = path.join(__dirname, 'LICENSE.txt');
     const sourcePath: string = path.join(__dirname, '..', 'LICENSE');
@@ -476,7 +508,7 @@ ipcMain.handle('get-license-text', () => {
 });
 
 
-ipcMain.handle('get-runtime-info', () => ({
+ipcMain.handle(CHANNELS.getRuntimeInfo, () => ({
   appVersion: APP_VERSION || app.getVersion(),
   electron: process.versions.electron || '',
   chrome: process.versions.chrome || '',

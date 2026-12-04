@@ -6,6 +6,8 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 
 // __IMPORTS_BEGIN__
 import { BrowserWindow, ipcMain } from 'electron';
@@ -15,9 +17,11 @@ import path from 'path';
 
 import { GAME_DIR, markVersionIsolated, writeLog } from './config';
 import { downloadFile, downloadWithPool, installVersion, setOverallProgressMode } from './download';
-import { t, translateText } from './i18n';
+import { t } from './i18n';
+import { writeInstallStage } from './install-stage';
 import { installVersionWithModLoader } from './modloader';
 import { curseForgeApi, resolveProjectFile } from './mods';
+import { curseForgeCdnUrl as buildCurseForgeCdnUrl, sanitizeInstanceName as sanitizeInstanceNameShared } from './shared';
 import { setCompletedDownloadFiles, setTotalDownloadFiles, shouldCancelDownload } from './state';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const AdmZip = require('adm-zip');
@@ -42,15 +46,6 @@ interface PackFileJob {
   dest: string;
   sha1?: string;
 }
-
-function writeStage(message: string): void {
-  const localized: string = translateText(message);
-  writeLog(`[整合包] ${localized}`);
-  for (const win of BrowserWindow.getAllWindows()) {
-    win.webContents.send('install-stage', { message: localized });
-  }
-}
-
 
 function readJson(filePath: string): any {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -174,19 +169,7 @@ function parsePack(extractDir: string): PackInfo {
 
 
 function sanitizeInstanceName(raw: string, fallback: string): string {
-  let name: string = String(raw || '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[.\s]+$/, '').trim();
-  if (!name) name = fallback;
-  if (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(name)) name = `${name}_pack`;
-  if (name.length > 64) name = name.slice(0, 64).trim();
-
-  const versionsDir: string = path.join(GAME_DIR, 'versions');
-  let candidate: string = name;
-  let index: number = 2;
-  while (fs.existsSync(path.join(versionsDir, candidate))) {
-    candidate = `${name} (${index})`;
-    index += 1;
-  }
-  return candidate;
+  return sanitizeInstanceNameShared(raw, fallback, (name: string) => fs.existsSync(path.join(GAME_DIR, 'versions', name)), 'pack');
 }
 
 
@@ -215,9 +198,7 @@ function classifyCurseForgeFile(file: any): string {
 
 
 function curseForgeCdnUrl(fileId: any, fileName: string): string {
-  const id: string = String(fileId || '');
-  if (id.length < 4 || !fileName) return '';
-  return `https://mediafilez.forgecdn.net/files/${id.slice(0, 4)}/${id.slice(4)}/${encodeURIComponent(fileName)}`;
+  return buildCurseForgeCdnUrl(fileId, fileName, 'mediafilez');
 }
 
 
@@ -360,7 +341,7 @@ async function downloadPackFiles(jobs: PackFileJob[]): Promise<{ downloaded: num
 
   setCompletedDownloadFiles(jobs.length);
   for (const win of BrowserWindow.getAllWindows()) {
-    win.webContents.send('download-progress', { label: '整合包文件', percent: 100, current: jobs.length, total: jobs.length });
+    win.webContents.send(CHANNELS.downloadProgress, { label: '整合包文件', percent: 100, current: jobs.length, total: jobs.length });
   }
 
   return { downloaded, existing };
@@ -397,7 +378,7 @@ export async function installModpack(options: { archivePath: string; instanceNam
 
   try {
     fs.mkdirSync(workDir, { recursive: true });
-    writeStage('正在解压整合包…');
+    writeInstallStage('[整合包]', '正在解压整合包…');
     new AdmZip(archivePath).extractAllTo(workDir, true);
 
     const info: PackInfo = parsePack(workDir);
@@ -410,7 +391,7 @@ export async function installModpack(options: { archivePath: string; instanceNam
 
     let loaderVersionId: string = info.mcVersion;
     if (info.loaderType) {
-      writeStage(t('ui.installing_minecraft_mcversion_loadertype_loaderversion', { mcVersion: info.mcVersion, loaderType: info.loaderType, loaderVersion: info.loaderVersion }));
+      writeInstallStage('[整合包]', t('ui.installing_minecraft_mcversion_loadertype_loaderversion', { mcVersion: info.mcVersion, loaderType: info.loaderType, loaderVersion: info.loaderVersion }));
       const loaderResult: any = await installVersionWithModLoader(
         info.mcVersion,
         info.loaderType,
@@ -424,7 +405,7 @@ export async function installModpack(options: { archivePath: string; instanceNam
       if (shouldCancelDownload) throw new Error('Download cancelled');
       loaderVersionId = String(loaderResult.finalVersionId || info.mcVersion);
     } else {
-      writeStage(t('ui.installing_minecraft_mcversion', { mcVersion: info.mcVersion }));
+      writeInstallStage('[整合包]', t('ui.installing_minecraft_mcversion', { mcVersion: info.mcVersion }));
       const baseResult: any = await installVersion(info.mcVersion, maxConcurrent);
       if (baseResult?.success === false) {
         const baseVersionDir: string = path.join(GAME_DIR, 'versions', info.mcVersion);
@@ -441,12 +422,12 @@ export async function installModpack(options: { archivePath: string; instanceNam
       if (shouldCancelDownload) throw new Error('Download cancelled');
     }
 
-    writeStage('正在整理整合包文件…');
+    writeInstallStage('[整合包]', '正在整理整合包文件…');
     const collected: { jobs: PackFileJob[]; skipped: number } = info.format === 'curseforge'
       ? await collectCurseForgeFiles(info.root, instanceDir)
       : await collectModrinthFiles(info.root, instanceDir);
 
-    writeStage(t('ui.downloading_modpack_files_count_total', { count: collected.jobs.length }));
+    writeInstallStage('[整合包]', t('ui.downloading_modpack_files_count_total', { count: collected.jobs.length }));
     setOverallProgressMode(true);
     let downloaded: number = 0;
     let existing: number = 0;
@@ -458,7 +439,7 @@ export async function installModpack(options: { archivePath: string; instanceNam
       setOverallProgressMode(false);
     }
 
-    writeStage('正在合并整合包配置…');
+    writeInstallStage('[整合包]', '正在合并整合包配置…');
     if (info.format === 'modrinth') {
       copyOverrides(info.root, 'overrides', instanceDir);
       copyOverrides(info.root, 'client-overrides', instanceDir);
@@ -495,7 +476,7 @@ export async function installModpack(options: { archivePath: string; instanceNam
 }
 
 
-ipcMain.handle('modpack-install', async (_, options: any) => {
+ipcMain.handle(CHANNELS.modpackInstall, async (_, options: any) => {
   const source: string = String(options?.source || 'modrinth');
   const projectId: string = String(options?.projectId || '').trim();
   const versionId: string = String(options?.versionId || '').trim();
@@ -506,7 +487,7 @@ ipcMain.handle('modpack-install', async (_, options: any) => {
   try {
     fs.mkdirSync(tempDir(), { recursive: true });
     const file: { fileName: string; downloadUrl: string } = await resolveProjectFile(source, projectId, versionId, gameVersion, '');
-    writeStage(t('ui.downloading_modpack_file', { file: file.fileName }));
+    writeInstallStage('[整合包]', t('ui.downloading_modpack_file', { file: file.fileName }));
     await downloadFile(file.downloadUrl, archivePath, t('ui.modpack_file', { file: file.fileName }), [file.downloadUrl]);
     if (shouldCancelDownload) throw new Error('Download cancelled');
     return await installModpack({

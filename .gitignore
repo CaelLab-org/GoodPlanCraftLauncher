@@ -3,6 +3,7 @@ dist/
 build/
 release/
 out/
+.trae-html-share-packages/
 .env
 .env.local
 .DS_Store

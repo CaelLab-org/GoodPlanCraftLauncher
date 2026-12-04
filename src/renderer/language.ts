@@ -1,4 +1,5 @@
 import { LOCALES, getLocaleMeta, t } from '../i18n';
+import { foldText } from '../shared';
 import { placeDropdown } from './dom';
 
 interface LanguageChoice {
@@ -14,9 +15,7 @@ let activeIndex: number = -1;
 let choices: LanguageChoice[] = [];
 
 function fold(text: string): string {
-  let value: string = (text || '').toLowerCase();
-  if (value.normalize) value = value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return value;
+  return foldText(text);
 }
 
 function buildChoices(): LanguageChoice[] {

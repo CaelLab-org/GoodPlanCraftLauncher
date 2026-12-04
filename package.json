@@ -4,7 +4,7 @@
   "description": "Minecraft 启动器",
   "main": "main.js",
   "scripts": {
-    "build-ts": "node build.js",
+    "build-ts": "tsc --noEmit && node build.js",
     "start": "chcp 65001 >nul && npm run build-ts && electron dist/",
     "start:dev": "chcp 65001 >nul && npm run build-ts && electron dist/",
     "start:linux": "npm run build-ts && electron dist/",
@@ -17,7 +17,7 @@
     "typecheck": "tsc --noEmit",
     "clean": "if (Test-Path dist) { Remove-Item -Recurse -Force dist }",
     "clean:linux": "rm -rf dist",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run build-ts && node --test test/shared.test.mjs"
   },
   "keywords": [],
   "author": "CaelLab",

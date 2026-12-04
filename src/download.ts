@@ -6,6 +6,8 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 
 // __IMPORTS_BEGIN__
 import { BrowserWindow, dialog, ipcMain, net } from 'electron';
@@ -20,7 +22,7 @@ import { mainWindow } from './shell';
 import { MAX_CONCURRENT, activeDownloads, abortModDownloads, completedDownloadFiles, currentDownloadPath, currentDownloadType, currentDownloadVersion, downloadQueue, isDownloading, isJavaDownloading, setActiveDownloads, setCompletedDownloadFiles, setCurrentDownloadPath, setCurrentDownloadType, setCurrentDownloadVersion, setDownloadQueue, setIsDownloading, setIsJavaDownloading, setMaxConcurrent, setShouldCancelDownload, setTotalDownloadFiles, shouldCancelDownload, totalDownloadFiles } from './state';
 // __IMPORTS_END__
 
-ipcMain.handle('confirm-close-download', async () => {
+ipcMain.handle(CHANNELS.confirmCloseDownload, async () => {
   if (isDownloading && currentDownloadVersion) {
 setShouldCancelDownload(true);
     try {
@@ -56,10 +58,10 @@ setCurrentDownloadPath(null);
 });
 
 
-ipcMain.handle('cancel-close', () => ({ success: true }));
+ipcMain.handle(CHANNELS.cancelClose, () => ({ success: true }));
 
 
-ipcMain.handle('cancel-download-only', async () => {
+ipcMain.handle(CHANNELS.cancelDownloadOnly, async () => {
   writeLog('[取消下载] 开始取消下载流程');
 
 setShouldCancelDownload(true);
@@ -124,7 +126,7 @@ setCompletedDownloadFiles(0);
   }
 
   for (const w of BrowserWindow.getAllWindows()) {
-    w.webContents.send('download-cancelled');
+    w.webContents.send(CHANNELS.downloadCancelled);
   }
   
   writeLog('[取消下载] 取消下载流程完成');
@@ -152,7 +154,9 @@ export function loadDownloadSettings(): void {
     versionSourcePolicy = normalizeSourcePolicy(settings.download?.versionSource);
     customFileMirror = String(settings.download?.customFileMirror || '').trim().replace(/\/+$/, '');
     setDownloadSpeedLimit(Number(settings.download?.speedLimit) || 0);
-  } catch {}
+  } catch (e: any) {
+    writeLog(`[下载] 读取下载设置失败: ${e.message}`);
+  }
 }
 
 export function setDownloadSpeedLimit(megabytesPerSecond: number): void {
@@ -383,7 +387,7 @@ export function finishProgressSession(): void {
   activeTransfers.clear();
   const total: number = progressTotalBytes;
   for (const w of BrowserWindow.getAllWindows()) {
-    w.webContents.send('download-progress', {
+    w.webContents.send(CHANNELS.downloadProgress, {
       label: '',
       percent: 100,
       bytesDownloaded: total,
@@ -464,7 +468,7 @@ function flushProgress(): void {
     total: totalDownloadFiles
   };
   for (const w of BrowserWindow.getAllWindows()) {
-    w.webContents.send('download-progress', payload);
+    w.webContents.send(CHANNELS.downloadProgress, payload);
   }
 }
 
@@ -539,7 +543,7 @@ export async function processDownloadQueue(): Promise<void> {
     }
     
     for (const w of BrowserWindow.getAllWindows()) {
-      w.webContents.send('download-cancelled');
+      w.webContents.send(CHANNELS.downloadCancelled);
     }
   }
 }
@@ -563,7 +567,9 @@ async function downloadFileOnce(url: string, dest: string, label: string, timeou
     const dir: string = path.dirname(dest);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
-    let file: any = fs.createWriteStream(dest, { encoding: undefined as any });
+    // 先写 .part，完整落盘后再原子改名。中途崩溃/超时留下的半截文件不会被当成已完成。
+    const partPath: string = `${dest}.part`;
+    let file: any = fs.createWriteStream(partPath, { encoding: undefined as any });
     let loaded: number = 0;
     let total: number = 0;
     let fallbackStarted: boolean = false;
@@ -588,7 +594,7 @@ async function downloadFileOnce(url: string, dest: string, label: string, timeou
 
     const resetFile = (): void => {
       try { file.destroy(); } catch {}
-      file = fs.createWriteStream(dest, { encoding: undefined as any });
+      file = fs.createWriteStream(partPath, { encoding: undefined as any });
       loaded = 0;
     };
 
@@ -669,6 +675,13 @@ async function downloadFileOnce(url: string, dest: string, label: string, timeou
               return;
             }
             file.end(() => {
+              try {
+                fs.renameSync(partPath, dest);
+              } catch (renameError: any) {
+                writeLog(`[下载] ${label} 重命名失败: ${renameError.message}`);
+                reject(renameError);
+                return;
+              }
               writeLog(`[下载] ${label} 下载完成，实际大小: ${loaded} bytes`);
               reportTransferDone(dest, loaded, label);
               resolve();
@@ -760,6 +773,13 @@ async function downloadFileOnce(url: string, dest: string, label: string, timeou
             return;
           }
           file.end(() => {
+            try {
+              fs.renameSync(partPath, dest);
+            } catch (renameError: any) {
+              writeLog(`[下载] ${label} 重命名失败: ${renameError.message}`);
+              reject(renameError);
+              return;
+            }
             writeLog(`[下载] ${label} 下载完成，实际大小: ${loaded} bytes`);
             reportTransferDone(dest, loaded, label);
             resolve();
@@ -800,6 +820,7 @@ export async function downloadFileInternal(sources: string[], dest: string, labe
       try {
         await new Promise<void>((resolve) => setTimeout(resolve, 100));
         if (fs.existsSync(dest)) fs.unlinkSync(dest);
+        if (fs.existsSync(`${dest}.part`)) fs.unlinkSync(`${dest}.part`);
       } catch {}
     }
   }
@@ -1114,7 +1135,7 @@ function scanVersionsInDir(targetDir: string, silent: boolean = false): string[]
   return versions;
 }
 
-ipcMain.handle('scan-versions', async (_, gameDir?: string, silent: boolean = false) => {
+ipcMain.handle(CHANNELS.scanVersions, async (_, gameDir?: string, silent: boolean = false) => {
   if (gameDir) return scanVersionsInDir(path.resolve(gameDir), silent);
 
   const seen: Set<string> = new Set();
@@ -1130,7 +1151,7 @@ ipcMain.handle('scan-versions', async (_, gameDir?: string, silent: boolean = fa
   return versions;
 });
 
-ipcMain.handle('scan-version-entries', async (_, gameDir?: string, silent: boolean = false) => {
+ipcMain.handle(CHANNELS.scanVersionEntries, async (_, gameDir?: string, silent: boolean = false) => {
   const dirs: { path: string; name: string; isDefault: boolean; isInstall: boolean }[] = gameDir
     ? [{ path: path.resolve(gameDir), name: path.basename(path.resolve(gameDir)), isDefault: false, isInstall: false }]
     : getGameDirEntries();
@@ -1150,7 +1171,7 @@ ipcMain.handle('scan-version-entries', async (_, gameDir?: string, silent: boole
 });
 
 
-ipcMain.handle('get-version-manifest', async () => {
+ipcMain.handle(CHANNELS.getVersionManifest, async () => {
   try {
     loadDownloadSettings();
     if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
@@ -1193,17 +1214,17 @@ ipcMain.handle('get-version-manifest', async () => {
 });
 
 
-ipcMain.handle('download-version', (event: any, versionId: string, maxConcurrent: number, downloadPath: string) => installVersion(versionId, maxConcurrent, downloadPath));
+ipcMain.handle(CHANNELS.downloadVersion, (event: any, versionId: string, maxConcurrent: number, downloadPath: string) => installVersion(versionId, maxConcurrent, downloadPath));
 
 
-ipcMain.handle('select-version-folder', async () => {
+ipcMain.handle(CHANNELS.selectVersionFolder, async () => {
   if (!mainWindow) return null;
   const result = await dialog.showOpenDialog(mainWindow, { title: t('ui.choose_version_folder'), properties: ['openDirectory'] });
   return result.canceled || result.filePaths.length === 0 ? null : result.filePaths[0];
 });
 
 
-ipcMain.handle('select-version-archive', async () => {
+ipcMain.handle(CHANNELS.selectVersionArchive, async () => {
   if (!mainWindow) return null;
   const result = await dialog.showOpenDialog(mainWindow, {
     title: t('ui.choose_version_archive'),
@@ -1297,7 +1318,7 @@ function importVersionFolder(srcDir: string): any {
 }
 
 
-ipcMain.handle('install-local-version', async (_, sourcePath: string) => {
+ipcMain.handle(CHANNELS.installLocalVersion, async (_, sourcePath: string) => {
   try {
     if (!sourcePath || !fs.existsSync(sourcePath)) {
       return { success: false, error: 'Path does not exist' };
@@ -1360,18 +1381,18 @@ ipcMain.handle('install-local-version', async (_, sourcePath: string) => {
 });
 
 
-ipcMain.handle('download-with-modloader', (event: any, versionId: string, loaderType: string, loaderVersion: string, maxConcurrent: number, options?: any) => 
+ipcMain.handle(CHANNELS.downloadWithModloader, (event: any, versionId: string, loaderType: string, loaderVersion: string, maxConcurrent: number, options?: any) =>
   installVersionWithModLoader(versionId, loaderType, loaderVersion, maxConcurrent, options));
 
 
-ipcMain.handle('get-version-config', (event: any, versionId: string, root?: string) => readVersionConfig(versionId, root));
+ipcMain.handle(CHANNELS.getVersionConfig, (event: any, versionId: string, root?: string) => readVersionConfig(versionId, root));
 
-ipcMain.handle('get-version-display-name', (event: any, versionId: string, root?: string) => generateVersionDisplayName(versionId, root));
+ipcMain.handle(CHANNELS.getVersionDisplayName, (event: any, versionId: string, root?: string) => generateVersionDisplayName(versionId, root));
 
-ipcMain.handle('get-launch-display-name', (event: any, versionId: string, root?: string) => generateLaunchDisplayName(versionId, root));
+ipcMain.handle(CHANNELS.getLaunchDisplayName, (event: any, versionId: string, root?: string) => generateLaunchDisplayName(versionId, root));
 
 
-ipcMain.handle('delete-version', async (_, versionId: string, root?: string) => {
+ipcMain.handle(CHANNELS.deleteVersion, async (_, versionId: string, root?: string) => {
   try {
     const versionRoot: string = root ? path.resolve(root) : GAME_DIR;
     const versionDir: string = path.join(versionRoot, 'versions', versionId);
@@ -1394,7 +1415,7 @@ ipcMain.handle('delete-version', async (_, versionId: string, root?: string) => 
 });
 
 
-ipcMain.handle('get-version-settings', async (_, versionId: string, root?: string) => {
+ipcMain.handle(CHANNELS.getVersionSettings, async (_, versionId: string, root?: string) => {
   try {
     const versionRoot: string = root ? path.resolve(root) : GAME_DIR;
     const versionDir: string = path.join(versionRoot, 'versions', versionId);
@@ -1416,7 +1437,7 @@ ipcMain.handle('get-version-settings', async (_, versionId: string, root?: strin
 });
 
 
-ipcMain.handle('save-version-settings', async (_, versionId: string, settings: any, root?: string) => {
+ipcMain.handle(CHANNELS.saveVersionSettings, async (_, versionId: string, settings: any, root?: string) => {
   try {
     const versionRoot: string = root ? path.resolve(root) : GAME_DIR;
     const versionDir: string = path.join(versionRoot, 'versions', versionId);

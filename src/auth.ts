@@ -163,6 +163,8 @@ function listStoredAccounts(): any {
  * 以前用 Node 的 https，在装过代理 / 安全软件的机器上会因为找不到中间证书报
  * `unable to verify the first certificate`，浏览器能打开登录页、启动器却轮询不到结果。
  */
+
+import { CHANNELS } from './ipc-channels';
 async function requestJson(url: string, options: {
   method?: string;
   headers?: Record<string, string>;
@@ -207,7 +209,7 @@ function sendAuthResult(result: any): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   const payload: any = { ...result };
   delete payload.refreshToken;
-  mainWindow.webContents.send('microsoft-auth-result', payload);
+  mainWindow.webContents.send(CHANNELS.microsoftAuthResult, payload);
 }
 
 function settleAuth(result: any): void {
@@ -443,7 +445,7 @@ async function fetchAccountSkin(uuid: string, refresh: boolean = false): Promise
   }
 }
 
-ipcMain.handle('start-microsoft-auth', async () => {
+ipcMain.handle(CHANNELS.startMicrosoftAuth, async () => {
   stopAuthPolling();
   authSettled = false;
   try {
@@ -500,11 +502,11 @@ ipcMain.handle('start-microsoft-auth', async () => {
   }
 });
 
-ipcMain.handle('cancel-microsoft-auth', () => {
+ipcMain.handle(CHANNELS.cancelMicrosoftAuth, () => {
   settleAuth({ status: 'error', code: 'cancelled', message: t('ui.sign_in_cancelled') });
 });
 
-ipcMain.handle('open-microsoft-auth-browser', async () => {
+ipcMain.handle(CHANNELS.openMicrosoftAuthBrowser, async () => {
   if (!activeAuthStartUrl) return { success: false };
   try {
     await shell.openExternal(activeAuthStartUrl);
@@ -515,7 +517,7 @@ ipcMain.handle('open-microsoft-auth-browser', async () => {
   }
 });
 
-ipcMain.handle('get-microsoft-auth', () => {
+ipcMain.handle(CHANNELS.getMicrosoftAuth, () => {
   const stored: StoredMicrosoftAuth | null = readStoredAuth();
   if (!stored) return { status: 'none' };
   return {
@@ -527,15 +529,15 @@ ipcMain.handle('get-microsoft-auth', () => {
   };
 });
 
-ipcMain.handle('logout-microsoft-auth', () => {
+ipcMain.handle(CHANNELS.logoutMicrosoftAuth, () => {
   stopAuthPolling();
   clearStoredAuth();
   return { success: true };
 });
 
-ipcMain.handle('list-microsoft-accounts', () => listStoredAccounts());
+ipcMain.handle(CHANNELS.listMicrosoftAccounts, () => listStoredAccounts());
 
-ipcMain.handle('switch-microsoft-account', async (_event, uuid: string) => {
+ipcMain.handle(CHANNELS.switchMicrosoftAccount, async (_event, uuid: string) => {
   const store: AuthStore = readAuthStore();
   const key: string = normalizeUuid(String(uuid || ''));
   const target: StoredMicrosoftAuth | undefined = store.accounts.find(
@@ -566,26 +568,26 @@ ipcMain.handle('switch-microsoft-account', async (_event, uuid: string) => {
   };
 });
 
-ipcMain.handle('remove-microsoft-account', (_event, uuid: string) => {
+ipcMain.handle(CHANNELS.removeMicrosoftAccount, (_event, uuid: string) => {
   removeStoredAccount(String(uuid || ''));
   return { success: true, ...listStoredAccounts() };
 });
 
-ipcMain.handle('get-microsoft-avatar', async (_event, uuid: string, refresh: boolean = false) => {
+ipcMain.handle(CHANNELS.getMicrosoftAvatar, async (_event, uuid: string, refresh: boolean = false) => {
   const target: string = String(uuid || readStoredAuth()?.uuid || '');
   if (!target) return { dataUrl: null, width: 64, height: 64 };
   return fetchAccountSkin(target, Boolean(refresh));
 });
 
-ipcMain.handle('refresh-microsoft-auth', async () => refreshMicrosoftSession());
+ipcMain.handle(CHANNELS.refreshMicrosoftAuth, async () => refreshMicrosoftSession());
 
-ipcMain.handle('validate-microsoft-auth', async () => validateMicrosoftSession());
+ipcMain.handle(CHANNELS.validateMicrosoftAuth, async () => validateMicrosoftSession());
 
 /**
  * 把当前登录的正版账号绑定到 CaelLabMinecraft 网站账号：
  * 网站先生成 6 位绑定码，这里拿验证过的 MC 访问令牌 + 绑定码去换绑定。
  */
-ipcMain.handle('mc-server-bind', async (_event, code: string) => {
+ipcMain.handle(CHANNELS.mcServerBind, async (_event, code: string) => {
   const bindCode: string = String(code || '').trim().toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(bindCode)) {
     return { success: false, code: 'invalid_code', message: t('ui.mc_bind_error_invalid_code') };

@@ -44,6 +44,9 @@ async function buildRenderer() {
     format: 'iife',
     outfile: 'dist/renderer/renderer.js',
     sourcemap: false,
+    minify: true,
+    // 默认 charset=ascii 会把中文转成 \uXXXX，单语言包就能膨胀近一倍
+    charset: 'utf8',
     define: {
       'process.env.NODE_ENV': '"production"',
     },

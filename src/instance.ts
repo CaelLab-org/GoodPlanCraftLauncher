@@ -6,6 +6,8 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 
 // __IMPORTS_BEGIN__
 import { ipcMain } from 'electron';
@@ -13,6 +15,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { GAME_DIR, getVersionGameDir, markVersionIsolated, writeLog } from './config';
+import { sanitizeInstanceName as sanitizeInstanceNameShared } from './shared';
 // __IMPORTS_END__
 
 interface InstanceModEntry {
@@ -23,19 +26,7 @@ interface InstanceModEntry {
 }
 
 function sanitizeInstanceName(raw: string, fallback: string): string {
-  let name: string = String(raw || '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[.\s]+$/, '').trim();
-  if (!name) name = fallback;
-  if (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(name)) name = `${name}_instance`;
-  if (name.length > 64) name = name.slice(0, 64).trim();
-
-  const versionsDir: string = path.join(GAME_DIR, 'versions');
-  let candidate: string = name;
-  let index: number = 2;
-  while (fs.existsSync(path.join(versionsDir, candidate))) {
-    candidate = `${name} (${index})`;
-    index += 1;
-  }
-  return candidate;
+  return sanitizeInstanceNameShared(raw, fallback, (name: string) => fs.existsSync(path.join(GAME_DIR, 'versions', name)), 'instance');
 }
 
 
@@ -160,4 +151,4 @@ export function recordInstanceMods(versionId: string, entries: InstanceModEntry[
 }
 
 
-ipcMain.handle('create-version-instance', (_, options: any) => createVersionInstance(options));
+ipcMain.handle(CHANNELS.createVersionInstance, (_, options: any) => createVersionInstance(options));

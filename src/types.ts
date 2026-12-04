@@ -6,7 +6,7 @@
 // ========== IPC 通道类型 ==========
 
 export interface GPCLApi {
-  initialI18n: { locale: string; dir: string; systemLocale: string; firstRun: boolean; theme: string; style: string; scale: string; skipSplash: boolean; platform: string };
+  initialI18n: { locale: string; dir: string; systemLocale: string; firstRun: boolean; theme: string; style: string; scale: string; skipSplash: boolean; platform: string; dictionary: Record<string, string> };
   getGameDir(): Promise<string>;
   getGameDirs(): Promise<{ success: boolean; dirs: GameDirEntry[]; installDir: string }>;
   addGameDir(dir: string): Promise<{ success: boolean; path: string; dirs: GameDirEntry[]; installDir: string }>;
@@ -16,11 +16,11 @@ export interface GPCLApi {
   launch(options: LaunchOptions): Promise<any>;
   getVersionManifest(): Promise<any>;
   downloadVersion(versionId: string, maxConcurrent: number): Promise<any>;
-  onGameLog(callback: (text: string) => void): void;
-  onGameClosed(callback: (code: number) => void): void;
-  onGameError(callback: (message: string) => void): void;
-  onDownloadProgress(callback: (data: DownloadProgress) => void): void;
-  onConfirmCloseWhileDownloading(callback: () => void): void;
+  onGameLog(callback: (text: string) => void): () => void;
+  onGameClosed(callback: (code: number) => void): () => void;
+  onGameError(callback: (message: string) => void): () => void;
+  onDownloadProgress(callback: (data: DownloadProgress) => void): () => void;
+  onConfirmCloseWhileDownloading(callback: () => void): () => void;
   getPlayerName(): Promise<string>;
   savePlayerName(name: string): Promise<PlayerNames>;
   getPlayerNames(): Promise<PlayerNames>;
@@ -31,40 +31,39 @@ export interface GPCLApi {
   stopGame(): Promise<any>;
   exportErrorReport(info: CrashInfo | null): Promise<any>;
   analyzeCrash(info: CrashInfo | null): Promise<any>;
-  onGameStatus(callback: (status: GameStatus) => void): void;
-  onGameCrashed(callback: (info: CrashInfo) => void): void;
+  onGameStatus(callback: (status: GameStatus) => void): () => void;
+  onGameCrashed(callback: (info: CrashInfo) => void): () => void;
   showMessageDialog(options: DialogOptions): Promise<any>;
   confirmCloseDownload(): Promise<void>;
   cancelDownloadOnly(): Promise<void>;
   cancelClose(): Promise<void>;
   checkJava(versionId: string): Promise<JavaCheckResult>;
   listJavaRuntimes(): Promise<JavaRuntimeInfo[]>;
-  showJavaInstallDialog(callback: (data: any) => void): void;
   selectJavaVersion(data: any): Promise<any>;
   installJava(javaVersion: string): Promise<any>;
   uninstallJava(javaVersion: string): Promise<any>;
-  onJavaInstallDialog(callback: (data: any) => void): void;
-  onGameWindowCreated(callback: (data: any) => void): void;
+  onJavaInstallDialog(callback: (data: any) => void): () => void;
+  onGameWindowCreated(callback: (data: any) => void): () => void;
   minimizeWindow(): Promise<void>;
   focusWindow(): Promise<void>;
   closeWindow(): Promise<void>;
   getWindowState(): Promise<{ maximized: boolean; fullScreen: boolean }>;
-  onWindowState(callback: (state: { maximized: boolean; fullScreen: boolean }) => void): void;
+  onWindowState(callback: (state: { maximized: boolean; fullScreen: boolean }) => void): () => void;
   createVersionInstance(options: { baseVersionId: string; name: string; loaderType?: string; loaderVersion?: string }): Promise<any>;
   deleteVersion(versionId: string, root?: string): Promise<any>;
   getVersionSettings(versionId: string, root?: string): Promise<any>;
-  saveVersionSettings(versionId: string, settings: any, root?: string): Promise<void>;
+  saveVersionSettings(versionId: string, settings: any, root?: string): Promise<{ success: boolean; error?: string }>;
   selectDirectory(): Promise<string | null>;
   cancelLaunch(): Promise<void>;
   checkForUpdates(locale?: string): Promise<any>;
   getAppVersion(): Promise<string>;
-  openExternal(url: string): Promise<void>;
-  openFolder(folderPath: string): Promise<void>;
+  openExternal(url: string): Promise<{ success: boolean }>;
+  openFolder(folderPath: string): Promise<{ success: boolean; error?: string }>;
   getSettings(): Promise<AppSettings>;
   saveSettings(settings: AppSettings): Promise<void>;
-  resetSettings(): Promise<void>;
-  setLanguage(code: string): Promise<{ success: boolean; locale: string }>;
-  getI18nInfo(): Promise<{ locale: string; systemLocale: string; firstRun: boolean }>;
+  resetSettings(): Promise<{ success: boolean; settings: AppSettings }>;
+  setLanguage(code: string): Promise<{ success: boolean; locale: string; dictionary: Record<string, string> }>;
+  getI18nInfo(): Promise<{ locale: string; systemLocale: string; firstRun: boolean; dictionary: Record<string, string> }>;
   completeWelcome(): Promise<{ success: boolean }>;
   getAvatar(): Promise<{ success: boolean; path: string; url: string }>;
   chooseAvatar(): Promise<{ success: boolean; cancelled?: boolean; error?: string; url?: string; compressed?: boolean }>;
@@ -96,8 +95,8 @@ export interface GPCLApi {
   getModsDir(versionId?: string, root?: string): Promise<string>;
   getVersionInfo(versionId: string, root?: string): Promise<any>;
   listInstalledVersions(): Promise<any>;
-  onModDownloadProgress(callback: (data: any) => void): void;
-  onInstallStage(callback: (data: any) => void): void;
+  onModDownloadProgress(callback: (data: any) => void): () => void;
+  onInstallStage(callback: (data: any) => void): () => void;
   getSystemMemory(): Promise<{ totalMB: number; freeMB: number; autoMemoryMB: number }>;
   getLicenseText(): Promise<string>;
   getRuntimeInfo(): Promise<{ appVersion: string; electron: string; chrome: string; node: string; platform: string }>;
@@ -106,7 +105,7 @@ export interface GPCLApi {
   installUpdate(installerPath: string, relaunch: boolean): Promise<any>;
   setUpdateShutdownHook(installerPath: string, relaunch?: boolean): Promise<any>;
   getUpdateState(): Promise<any>;
-  onUpdateDownloadProgress(callback: (data: any) => void): void;
+  onUpdateDownloadProgress(callback: (data: any) => void): () => void;
   removeAllListeners(): void;
 
   // Microsoft 正版登录
@@ -122,7 +121,7 @@ export interface GPCLApi {
   refreshMicrosoftAuth(): Promise<MicrosoftAuthResult>;
   validateMicrosoftAuth(): Promise<{ valid: boolean; relogin?: boolean; unchecked?: boolean; uuid?: string; username?: string; accessToken?: string; expiresAt?: number; code?: string; message?: string }>;
   mcServerBind(code: string): Promise<{ success: boolean; code?: string; offlineName?: string; premiumName?: string; message?: string }>;
-  onMicrosoftAuthResult(callback: (result: MicrosoftAuthResult) => void): void;
+  onMicrosoftAuthResult(callback: (result: MicrosoftAuthResult) => void): () => void;
 }
 
 // ========== 设置类型 ==========

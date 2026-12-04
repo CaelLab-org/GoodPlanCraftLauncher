@@ -6,15 +6,18 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 // __IMPORTS_BEGIN__
-import { app, dialog, ipcMain, shell } from 'electron';
+import { app, dialog, ipcMain } from 'electron';
 import fs from 'fs';
 import path from 'path';
 
-import { APP_VERSION, BASE_DIR, GAME_DIR, LOG_FILE, cleanupExpiredLogs, initGameDirFromSettings, initLanguage, initPaths, parseIni, setBaseDir, writeLog } from './config';
+import { APP_VERSION, BASE_DIR, GAME_DIR, LOG_FILE, cleanupExpiredLogs, initGameDirFromSettings, initLanguage, initPaths, setBaseDir, writeLog } from './config';
+import { parseIni } from './shared';
 import { t } from './i18n';
 import { startAutoMemoryManager } from './memory';
-import { createGPCLShortcut, createWindow, mainWindow } from './shell';
+import { createGPCLShortcut, createWindow, mainWindow, openExternalSafe } from './shell';
 import { initUpdateState, installPendingUpdateOnRestart } from './update';
 import { isDeveloperMode, setIsDeveloperMode } from './state';
 
@@ -69,23 +72,8 @@ app.on('web-contents-created', (event: any, contents: any) => {
     });
 
     contents.setWindowOpenHandler((details: any) => {
-      try {
-        shell.openExternal(details.url);
-        writeLog(`[外部链接] 通过 window.open 拦截并打开: ${details.url}`);
-      } catch (e: any) {
-        writeLog(`[外部链接] 打开失败: ${e.message}`);
-      }
+      openExternalSafe(details.url);
       return { action: 'deny' };
-    });
-
-    contents.on('new-window', (event: any, url: string) => {
-      event.preventDefault();
-      try {
-        shell.openExternal(url);
-        writeLog(`[外部链接] 通过 new-window 拦截并打开: ${url}`);
-      } catch (e: any) {
-        writeLog(`[外部链接] 打开失败: ${e.message}`);
-      }
     });
   } catch (e) {}
 });
@@ -168,13 +156,13 @@ setIsDeveloperMode(true);
 
 app.on('window-all-closed', () => app.quit());
 
-ipcMain.handle('get-app-version', () => APP_VERSION || app.getVersion() || '1.0.0');
+ipcMain.handle(CHANNELS.getAppVersion, () => APP_VERSION || app.getVersion() || '1.0.0');
 
-ipcMain.handle('get-game-dir', () => {
+ipcMain.handle(CHANNELS.getGameDir, () => {
   return GAME_DIR;
 });
 
-ipcMain.handle('restart-app', () => {
+ipcMain.handle(CHANNELS.restartApp, () => {
   writeLog('[重启] 正在重启应用...');
   if (installPendingUpdateOnRestart()) {
     app.quit();
@@ -184,7 +172,7 @@ ipcMain.handle('restart-app', () => {
   app.exit();
 });
 
-ipcMain.handle('set-developer-mode', (_: any, enabled: boolean) => {
+ipcMain.handle(CHANNELS.setDeveloperMode, (_: any, enabled: boolean) => {
 setIsDeveloperMode(!!enabled);
   writeLog('[开发者模式] ' + (isDeveloperMode ? '已启用' : '已禁用'));
   return { success: true };

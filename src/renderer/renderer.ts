@@ -19,7 +19,7 @@ declare global {
 // 少一个模块，它那批界面交互就静默失效（编译和类型检查都不报错）。
 
 // __IMPORTS_BEGIN__
-import { applyI18n, docsUrl, observeI18n, setLocale, setSystemLocale, t } from '../i18n';
+import { applyI18n, docsUrl, observeI18n, registerDictionary, setLocale, setSystemLocale, t } from '../i18n';
 import { cancelDownloadBtn, detailDownloadBtn, downloadPanel, getCustomSelectValue, initCustomSelect, launchBtn, menuLaunch, setCustomSelectOptions, setCustomSelectValue, setStatus, showDialog, showToast, usernameInput } from './dom';
 import { bindJavaInstallButtons, initJavaVersionStatus, saveJavaMirrorSettings, updateJavaInstallStatus } from './java-panel';
 import { initBootSplash } from './boot-splash';
@@ -57,6 +57,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
   const initial: any = (window.gpcl as any).initialI18n;
   const reloading: boolean = document.documentElement.classList.contains('gpcl-reloading');
   if (initial) {
+    registerDictionary(initial.locale, initial.dictionary);
     setSystemLocale(initial.systemLocale);
     setLocale(initial.locale);
     applyTheme(initial.theme);
@@ -254,7 +255,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
     }
   })();
 
-  const checkUpdateBtn: HTMLElement | null = document.getElementById('check-update-btn');
+  const checkUpdateBtn = document.getElementById('check-update-btn') as HTMLButtonElement | null;
   if (checkUpdateBtn) {
     checkUpdateBtn.addEventListener('click', async (): Promise<void> => {
       checkUpdateBtn.disabled = true;
@@ -324,7 +325,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
     const settings = await loadSettings();
     if (!settings.game) settings.game = {} as any;
     settings.game.windowMode = value;
-    await gpcl.saveSettings(settings);
+    await window.gpcl.saveSettings(settings);
   });
 
   initCustomSelect('settings-tip-frequency', async (value: string): Promise<void> => {
@@ -332,7 +333,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
     const settings = await loadSettings();
     if (!settings.appearance) settings.appearance = {} as any;
     settings.appearance.tipFrequency = value;
-    await gpcl.saveSettings(settings);
+    await window.gpcl.saveSettings(settings);
   });
 
   const windowTitleInput: HTMLInputElement | null = document.getElementById('settings-window-title') as HTMLInputElement | null;
@@ -343,7 +344,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
       const nextTitle: string = windowTitleInput.value.trim();
       settings.game.windowTitle = nextTitle;
       windowTitleInput.value = nextTitle;
-      await gpcl.saveSettings(settings);
+      await window.gpcl.saveSettings(settings);
       if (nextTitle) {
         showToast('ui.saved', '新的窗口标题会在下次启动游戏时生效', 'success', 'window-title-saved');
       } else {
@@ -366,7 +367,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
     const settings = await loadSettings();
     if (!settings.appearance) settings.appearance = {} as any;
     settings.appearance.scale = value;
-    await gpcl.saveSettings(settings);
+    await window.gpcl.saveSettings(settings);
     applyScale(value);
   });
 
@@ -400,7 +401,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
     if (logRetentionValueEl) {
       settings.advanced.logRetentionValue = parseInt(logRetentionValueEl.value, 10);
     }
-    await gpcl.saveSettings(settings);
+    await window.gpcl.saveSettings(settings);
   });
 
   if (goDownloadBtn) {
@@ -432,7 +433,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
     autoCheckUpdateEl.addEventListener('change', async (): Promise<void> => {
       const settings = await loadSettings();
       settings.advanced.autoCheckUpdate = autoCheckUpdateEl.checked;
-      await gpcl.saveSettings(settings);
+      await window.gpcl.saveSettings(settings);
       updateSettingsBadge();
     });
   }
@@ -446,7 +447,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
     autoUpdateEl.addEventListener('change', async (): Promise<void> => {
       const settings = await loadSettings();
       settings.advanced.autoUpdate = autoUpdateEl.checked;
-      await gpcl.saveSettings(settings);
+      await window.gpcl.saveSettings(settings);
     });
   }
 
@@ -459,7 +460,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
     preventMultipleLaunchEl.addEventListener('change', async (): Promise<void> => {
       const settings = await loadSettings();
       settings.advanced.preventMultipleLaunch = preventMultipleLaunchEl.checked;
-      await gpcl.saveSettings(settings);
+      await window.gpcl.saveSettings(settings);
     });
   }
 
@@ -474,7 +475,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
       const settings = await loadSettings();
       if (!settings.appearance) settings.appearance = {} as any;
       settings.appearance.skipSplash = skipSplash.checked;
-      await gpcl.saveSettings(settings);
+      await window.gpcl.saveSettings(settings);
     });
   }
 
@@ -496,7 +497,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
         if (confirmed) {
           const settings = await loadSettings();
           settings.advanced.developerMode = true;
-          await gpcl.saveSettings(settings);
+          await window.gpcl.saveSettings(settings);
           
           if (window.gpcl && window.gpcl.restartApp) {
             await window.gpcl.restartApp();
@@ -510,7 +511,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
       } else {
         const settings = await loadSettings();
         settings.advanced.developerMode = false;
-        await gpcl.saveSettings(settings);
+        await window.gpcl.saveSettings(settings);
         if (window.gpcl && window.gpcl.setDeveloperMode) {
           await window.gpcl.setDeveloperMode(false);
         }
@@ -527,7 +528,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
     autoClearLogsEl.addEventListener('change', async (): Promise<void> => {
       const settings = await loadSettings();
       settings.advanced.autoClearLogs = autoClearLogsEl.checked;
-      await gpcl.saveSettings(settings);
+      await window.gpcl.saveSettings(settings);
       
       if (logRetentionContainerEl) {
         logRetentionContainerEl.classList.toggle('hidden', !autoClearLogsEl.checked);
@@ -562,7 +563,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
       
       const settings = await loadSettings();
       settings.advanced.logRetentionValue = value;
-      await gpcl.saveSettings(settings);
+      await window.gpcl.saveSettings(settings);
     });
   }
 

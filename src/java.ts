@@ -6,6 +6,8 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 
 // __IMPORTS_BEGIN__
 import { BrowserWindow, ipcMain } from 'electron';
@@ -241,7 +243,7 @@ export async function ensureJavaRuntimeWithInstall(version: string, mainWindow: 
 }
 
 
-ipcMain.handle('uninstall-java', async (_: any, javaVersion: string) => {
+ipcMain.handle(CHANNELS.uninstallJava, async (_: any, javaVersion: string) => {
   try {
     const runtimeDirs: string[] = [getJavaRuntimeDir(javaVersion), getLegacyJavaRuntimeDir(javaVersion)];
     writeLog(`[Java] 开始卸载 Java ${javaVersion}，目录: ${runtimeDirs.join(' / ')}`);
@@ -258,7 +260,7 @@ ipcMain.handle('uninstall-java', async (_: any, javaVersion: string) => {
       fs.rmSync(runtimeDir, { recursive: true, force: true });
       writeLog(`[Java] Java ${javaVersion} 已卸载，目录已删除: ${runtimeDir}`);
     }
-    if (mainWindow) mainWindow.webContents.send('java-uninstalled', { javaVersion });
+    if (mainWindow) mainWindow.webContents.send(CHANNELS.javaUninstalled, { javaVersion });
     return { success: true };
   } catch (e: any) { writeLog(`[Java] 卸载 Java ${javaVersion} 失败: ${e.message}`); return { success: false, error: e.message }; }
 });
@@ -396,7 +398,7 @@ export async function buildJavaSourceList(javaVersion: string, mirror: string, c
 }
 
 
-ipcMain.handle('show-java-install-dialog', async (_, options: any) => {
+ipcMain.handle(CHANNELS.showJavaInstallDialog, async (_, options: any) => {
   try {
     const { mcVersion, recommendedJava } = options;
 
@@ -417,7 +419,7 @@ setJavaDownloadResolve(resolve);
 setJavaDownloadReject(reject);
 
       if (mainWindow) {
-        mainWindow.webContents.send('show-java-install-dialog', {
+        mainWindow.webContents.send(CHANNELS.showJavaInstallDialog, {
           mcVersion,
           recommendedJava,
           availableVersions: sortedVersions
@@ -435,7 +437,7 @@ setJavaDownloadReject(reject);
 });
 
 
-ipcMain.handle('select-java-version', async (_, data: any) => {
+ipcMain.handle(CHANNELS.selectJavaVersion, async (_, data: any) => {
   const { selectedVersion, cancelled } = data;
   
   if (cancelled) {
@@ -567,7 +569,7 @@ async function downloadJavaRuntime(javaVersion: string, sources: { id: string; n
     validateJavaArchive(tempFile, archiveIsTar);
 
     for (const win of BrowserWindow.getAllWindows()) {
-      win.webContents.send('install-stage', { message: t('ui.download_complete_extracting_and_installing') });
+      win.webContents.send(CHANNELS.installStage, { message: t('ui.download_complete_extracting_and_installing') });
     }
     writeLog(`[Java] 下载完成，开始解压到 ${runtimeDir}`);
     extractJavaRuntime(tempFile, archiveIsTar, runtimeDir);
@@ -751,10 +753,10 @@ export async function listInstalledJavaRuntimes(): Promise<{ major: string; path
   return runtimes;
 }
 
-ipcMain.handle('list-java-runtimes', async () => listInstalledJavaRuntimes());
+ipcMain.handle(CHANNELS.listJavaRuntimes, async () => listInstalledJavaRuntimes());
 
 
-ipcMain.handle('check-java', async (_, versionOrJavaVersion: string) => {
+ipcMain.handle(CHANNELS.checkJava, async (_, versionOrJavaVersion: string) => {
   try {
     
     const isMcVersion: boolean = versionOrJavaVersion && versionOrJavaVersion.match(/^\d+\.\d+/) as any;
@@ -796,7 +798,7 @@ ipcMain.handle('check-java', async (_, versionOrJavaVersion: string) => {
 });
 
 
-ipcMain.handle('install-java', async (_, javaVersion: string) => {
+ipcMain.handle(CHANNELS.installJava, async (_, javaVersion: string) => {
   try {
     writeLog(`[Java] 开始安装 Java ${javaVersion}`);
     const result: any = await downloadAndInstallJava(javaVersion);

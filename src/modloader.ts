@@ -6,6 +6,8 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 
 // __IMPORTS_BEGIN__
 import { BrowserWindow, app, ipcMain } from 'electron';
@@ -14,10 +16,12 @@ import path from 'path';
 
 import { GAME_DIR, applyInitialVersionIsolation, getVersionGameDir, writeLog } from './config';
 import { beginProgressSession, downloadFile, fetchText, finishProgressSession, installVersion, mirrorUrlFor, updateVersionLastPlayed } from './download';
-import { t, translateText } from './i18n';
+import { t } from './i18n';
+import { writeInstallStage } from './install-stage';
 import { ensureJavaRuntime, findJavaExecutable, getJavaRuntimeDir, getJavaVersionForMCVersion, listSystemJavaCandidates } from './java';
 import { installModrinthProjectTo } from './mods';
 import { IS_WINDOWS } from './platform';
+import { compareVersions } from './shared';
 import { shouldCancelDownload } from './state';
 // __IMPORTS_END__
 
@@ -27,14 +31,6 @@ const LOADER_DISPLAY_NAMES: Record<string, string> = {
   fabric: 'Fabric',
   optifine: 'OptiFine'
 };
-
-function writeStage(message: string): void {
-  const localized: string = translateText(message);
-  writeLog(`[安装] ${localized}`);
-  for (const win of BrowserWindow.getAllWindows()) {
-    win.webContents.send('install-stage', { message: localized });
-  }
-}
 
 function javaMajorVersion(javaPath: string): Promise<number> {
   return new Promise<number>((resolve) => {
@@ -48,7 +44,7 @@ ${stderr || ''}`;
   });
 }
 
-ipcMain.handle('get-forge-versions', async (_, mcVersion: string) => {
+ipcMain.handle(CHANNELS.getForgeVersions, async (_, mcVersion: string) => {
   try {
     writeLog(`[Forge] 获取版本列表: ${mcVersion}`);
     const versions: any[] = await fetchForgeVersions(mcVersion);
@@ -60,7 +56,7 @@ ipcMain.handle('get-forge-versions', async (_, mcVersion: string) => {
 });
 
 
-ipcMain.handle('get-fabric-versions', async (_, mcVersion: string) => {
+ipcMain.handle(CHANNELS.getFabricVersions, async (_, mcVersion: string) => {
   try {
     const versions: any[] = await fetchFabricVersions(mcVersion);
     return { success: true, versions };
@@ -71,7 +67,7 @@ ipcMain.handle('get-fabric-versions', async (_, mcVersion: string) => {
 });
 
 
-ipcMain.handle('get-neoforge-versions', async (_, mcVersion: string) => {
+ipcMain.handle(CHANNELS.getNeoforgeVersions, async (_, mcVersion: string) => {
   try {
     const versions: any[] = await fetchNeoForgeVersions(mcVersion);
     return { success: true, versions };
@@ -82,7 +78,7 @@ ipcMain.handle('get-neoforge-versions', async (_, mcVersion: string) => {
 });
 
 
-ipcMain.handle('get-optifine-versions', async (_, mcVersion: string) => {
+ipcMain.handle(CHANNELS.getOptifineVersions, async (_, mcVersion: string) => {
   try {
     const versions: any[] = await fetchOptiFineVersions(mcVersion);
     return { success: true, versions };
@@ -146,20 +142,6 @@ export async function fetchForgeVersions(mcVersion: string): Promise<any[]> {
       reject(new Error('Forge metadata request timed out'));
     });
   });
-}
-
-
-export function compareVersions(v1: string, v2: string): number {
-  const parts1: number[] = v1.split(/[.-]/).map((p: string) => parseInt(p, 10) || 0);
-  const parts2: number[] = v2.split(/[.-]/).map((p: string) => parseInt(p, 10) || 0);
-  
-  for (let i: number = 0; i < Math.max(parts1.length, parts2.length); i++) {
-    const a: number = parts1[i] || 0;
-    const b: number = parts2[i] || 0;
-    if (a > b) return 1;
-    if (a < b) return -1;
-  }
-  return 0;
 }
 
 
@@ -516,7 +498,7 @@ async function installForgeLike(options: {
   }
 
   writeLog(`[${label}] 下载安装器: ${installerUrl}`);
-  writeStage(t('ui.downloading_the_label_installer', { label }));
+  writeInstallStage('[安装]', t('ui.downloading_the_label_installer', { label }));
   if (fs.existsSync(installerPath)) fs.unlinkSync(installerPath);
   const installerSources: string[] = [];
   if (label === 'NeoForge') {
@@ -605,7 +587,7 @@ async function installForgeLike(options: {
     } catch {}
   };
 
-  writeStage(t('ui.installing_label_downloading_libraries_may_take_a_few_minutes', { label }));
+  writeInstallStage('[安装]', t('ui.installing_label_downloading_libraries_may_take_a_few_minutes', { label }));
   let output: string = '';
   let success: boolean = false;
 

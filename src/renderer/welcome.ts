@@ -7,7 +7,8 @@
  */
 
 
-import { LOCALES, applyI18n, getLocaleMeta, getSystemLocale, setLocale, t } from '../i18n';
+import { LOCALES, applyI18n, getLocaleMeta, getSystemLocale, registerDictionary, setLocale, t } from '../i18n';
+import { foldText } from '../shared';
 import { refreshLanguagePicker } from './language';
 import { applyStyle, loadSettings, saveStyleSetting } from './settings';
 
@@ -21,9 +22,7 @@ let slideIndex: number = 0;
 let currentChoice: string = 'auto';
 
 function fold(text: string): string {
-  let value: string = (text || '').toLowerCase();
-  if (value.normalize) value = value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return value;
+  return foldText(text);
 }
 
 export function initWelcome(firstRun: boolean): void {
@@ -141,6 +140,7 @@ export function initWelcome(firstRun: boolean): void {
     const result: any = await window.gpcl.setLanguage(code);
     if (!result || !result.success) return;
     currentChoice = code;
+    registerDictionary(result.locale || code, result.dictionary);
     setLocale(result.locale || (code === 'auto' ? getSystemLocale() : code));
     applyI18n(document.body);
     renderLanguages();

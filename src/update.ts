@@ -6,6 +6,8 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 
 // __IMPORTS_BEGIN__
 import { app, ipcMain } from 'electron';
@@ -19,6 +21,7 @@ import { spawn } from 'child_process';
 import { UPDATA_DIR, loadSettings, writeLog } from './config';
 import { t } from './i18n';
 import { IS_WINDOWS } from './platform';
+import { compareVersions } from './shared';
 import { mainWindow } from './shell';
 // __IMPORTS_END__
 
@@ -68,26 +71,6 @@ function getInstallerPath(version: string): string {
 
 function removeFile(filePath: string): void {
   try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (e) {}
-}
-
-
-function parseVersionPart(part: string): number {
-  // "2-alpha-linux" 这类带后缀的段取前导数字，否则 alpha 版会算成 NaN、永远检测不到更新
-  const match: RegExpMatchArray | null = part.match(/^(\d+)/);
-  return match ? parseInt(match[1], 10) : 0;
-}
-
-
-function compareVersions(a: string, b: string): number {
-  const aParts: string[] = String(a).split('.');
-  const bParts: string[] = String(b).split('.');
-  for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
-    const av: number = parseVersionPart(aParts[i] || '0');
-    const bv: number = parseVersionPart(bParts[i] || '0');
-    if (bv > av) return 1;
-    if (av > bv) return -1;
-  }
-  return 0;
 }
 
 
@@ -174,7 +157,7 @@ export function initUpdateState(): void {
 
   const currentVersion: string = app.getVersion();
 
-  if (compareVersions(currentVersion, state.targetVersion) <= 0) {
+  if (compareVersions(currentVersion, state.targetVersion) >= 0) {
     writeLog(`[更新] 更新已完成: ${state.fromVersion || '?'} -> ${state.targetVersion}`);
     justUpdatedTo = state.targetVersion;
     clearUpdateState();
@@ -241,7 +224,7 @@ function fetchJsonUrl(url: string): Promise<any> {
 }
 
 
-ipcMain.handle('check-for-updates', async (_: any, locale: string = 'en-US') => {
+ipcMain.handle(CHANNELS.checkForUpdates, async (_: any, locale: string = 'en-US') => {
   const slug = String(locale || 'en-US').toLowerCase().replace('_', '-');
   const localizedUrl = `https://gamets.caellab.com/gpcl/gpclversion/${slug}.json`;
   const legacyUrl = 'https://gamets.caellab.com/gpcl/data.json';
@@ -374,14 +357,18 @@ function moveInstallerIntoPlace(partPath: string, destPath: string): void {
   try {
     fs.renameSync(partPath, destPath);
   } catch (e) {
-    try { fs.renameSync(stalePath, destPath); } catch (restoreError) {}
+    try {
+      fs.renameSync(stalePath, destPath);
+    } catch (restoreError: any) {
+      writeLog(`[更新] 恢复旧安装包失败: ${restoreError.message}`);
+    }
     throw e;
   }
   removeFile(stalePath);
 }
 
 
-ipcMain.handle('download-update', async (_: any, version: string, manual: boolean = false) => {
+ipcMain.handle(CHANNELS.downloadUpdate, async (_: any, version: string, manual: boolean = false) => {
   if (!IN_APP_UPDATE_SUPPORTED) return { success: false, error: t('ui.updates_are_unavailable') };
   if (isUpdateDownloading) return { success: false, error: 'An update download is already in progress' };
   if (typeof version !== 'string' || !/^\d+(\.\d+)*$/.test(version)) {
@@ -464,7 +451,7 @@ ipcMain.handle('download-update', async (_: any, version: string, manual: boolea
           downloaded += chunk.length;
           file.write(chunk);
           const percent = totalBytes > 0 ? Math.floor((downloaded / totalBytes) * 100) : 0;
-          if (mainWindow) mainWindow.webContents.send('update-download-progress', { percent, bytesDownloaded: downloaded, totalBytes });
+          if (mainWindow) mainWindow.webContents.send(CHANNELS.updateDownloadProgress, { percent, bytesDownloaded: downloaded, totalBytes });
         });
 
         res.on('end', () => {
@@ -517,7 +504,7 @@ ipcMain.handle('download-update', async (_: any, version: string, manual: boolea
 });
 
 
-ipcMain.handle('cancel-update-download', () => { shouldCancelUpdateDownload = true; writeLog('[更新] 用户取消更新下载'); return { success: true }; });
+ipcMain.handle(CHANNELS.cancelUpdateDownload, () => { shouldCancelUpdateDownload = true; writeLog('[更新] 用户取消更新下载'); return { success: true }; });
 
 
 function installerArgs(relaunch: boolean): string[] {
@@ -573,10 +560,10 @@ function launchInstaller(installerPath: string, relaunch: boolean): { success: b
 }
 
 
-ipcMain.handle('install-update', (_: any, installerPath: string, relaunch: boolean = true) => launchInstaller(installerPath, !!relaunch));
+ipcMain.handle(CHANNELS.installUpdate, (_: any, installerPath: string, relaunch: boolean = true) => launchInstaller(installerPath, !!relaunch));
 
 
-ipcMain.handle('set-update-shutdown-hook', (_: any, installerPath: string, relaunch: boolean = false) => {
+ipcMain.handle(CHANNELS.setUpdateShutdownHook, (_: any, installerPath: string, relaunch: boolean = false) => {
   if (!IN_APP_UPDATE_SUPPORTED) return { success: false, error: t('ui.updates_are_unavailable') };
   if (!fs.existsSync(installerPath)) return { success: false, error: 'The installer does not exist' };
   quitInstaller = { installerPath, relaunch: !!relaunch };
@@ -585,7 +572,7 @@ ipcMain.handle('set-update-shutdown-hook', (_: any, installerPath: string, relau
 });
 
 
-ipcMain.handle('get-update-state', async () => {
+ipcMain.handle(CHANNELS.getUpdateState, async () => {
   const currentVersion: string = app.getVersion();
   const state = readUpdateState();
   const readyInstallerPath: string | null = state && state.stage === 'ready' && fs.existsSync(state.installerPath)

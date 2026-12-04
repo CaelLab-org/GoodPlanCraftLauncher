@@ -6,6 +6,8 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 
 // __IMPORTS_BEGIN__
 import { BrowserWindow, ipcMain } from 'electron';
@@ -17,6 +19,7 @@ import zlib from 'zlib';
 
 import { GAME_DIR, getGameDirEntries, getVersionGameDir, getVersionIsolationChoice, isVersionIsolated, loadSettings, markVersionIsolated, writeLog } from './config';
 import { recordInstanceMods } from './instance';
+import { curseForgeCdnUrl as buildCurseForgeCdnUrl } from './shared';
 import { setModDownloadAbortHandler, setShouldCancelDownload, shouldCancelDownload } from './state';
 // __IMPORTS_END__
 
@@ -180,7 +183,7 @@ export function describeVersion(versionId: string, root?: string): any {
 }
 
 
-ipcMain.handle('get-version-info', (_, versionId: string, root?: string) => {
+ipcMain.handle(CHANNELS.getVersionInfo, (_, versionId: string, root?: string) => {
   try {
     if (!versionId) return { success: false, error: 'Missing version name' };
     return { success: true, info: describeVersion(versionId, root) };
@@ -190,7 +193,7 @@ ipcMain.handle('get-version-info', (_, versionId: string, root?: string) => {
 });
 
 
-ipcMain.handle('list-installed-versions', () => {
+ipcMain.handle(CHANNELS.listInstalledVersions, () => {
   try {
     const versions: any[] = [];
     for (const dirEntry of getGameDirEntries()) {
@@ -648,7 +651,7 @@ async function searchCurseForge(source: ModSourceConfig, projectType: ResourcePr
 }
 
 
-ipcMain.handle('mods-search', async (_, options: any) => {
+ipcMain.handle(CHANNELS.modsSearch, async (_, options: any) => {
   const sourceId: string = String(options?.source || 'both');
   const projectType: ResourceProjectType = normalizeProjectType(options?.projectType);
   const rawQuery: string = String(options?.query || '').trim();
@@ -743,7 +746,7 @@ ipcMain.handle('mods-search', async (_, options: any) => {
 });
 
 
-ipcMain.handle('get-mod-sources', () => ({
+ipcMain.handle(CHANNELS.getModSources, () => ({
   success: true,
   sources: getModSources().map((source: ModSourceConfig) => ({
     id: source.id,
@@ -825,9 +828,7 @@ async function curseForgeFiles(projectId: string, gameVersion: string, loader: s
 
 
 function curseForgeCdnUrl(file: any): string {
-  const id: string = String(file.id || '');
-  if (id.length < 4 || !file.fileName) return '';
-  return `https://edge.forgecdn.net/files/${id.slice(0, 4)}/${id.slice(4)}/${encodeURIComponent(file.fileName)}`;
+  return buildCurseForgeCdnUrl(file?.id, file?.fileName);
 }
 
 
@@ -841,7 +842,7 @@ function sortForVersion(versions: any[], preferGameVersion: string): any[] {
 }
 
 
-ipcMain.handle('mods-versions', async (_, options: any) => {
+ipcMain.handle(CHANNELS.modsVersions, async (_, options: any) => {
   const sourceId: string = String(options?.source || 'modrinth');
   const source: ModSourceConfig | null = resolveModSource(sourceId);
   const projectType: ResourceProjectType = normalizeProjectType(options?.projectType);
@@ -928,7 +929,7 @@ async function lookupCurseForge(slug: string, gameVersion: string, loader: strin
 }
 
 
-ipcMain.handle('mods-curseforge-lookup', async (_, options: any) => {
+ipcMain.handle(CHANNELS.modsCurseforgeLookup, async (_, options: any) => {
   const slug: string = String(options?.slug || '').trim();
   const gameVersion: string = String(options?.gameVersion || '').trim();
   const loader: string = String(options?.loader || '').trim().toLowerCase();
@@ -1017,7 +1018,7 @@ async function curseForgeProjectInfo(source: ModSourceConfig, projectId: string,
 }
 
 
-ipcMain.handle('mods-project-info', async (_, options: any) => {
+ipcMain.handle(CHANNELS.modsProjectInfo, async (_, options: any) => {
   const sourceId: string = String(options?.source || 'modrinth');
   const source: ModSourceConfig | null = resolveModSource(sourceId);
   const ids: string[] = Array.isArray(options?.ids) ? options.ids.map((id: any) => String(id)).filter(Boolean).slice(0, 20) : [];
@@ -1042,7 +1043,7 @@ ipcMain.handle('mods-project-info', async (_, options: any) => {
 });
 
 
-ipcMain.handle('mods-install-direct', async (_, options: any) => {
+ipcMain.handle(CHANNELS.modsInstallDirect, async (_, options: any) => {
   setShouldCancelDownload(false);
   const targetVersionId: string = String(options?.targetVersionId || '').trim();
   const versionRoot: string = String(options?.versionRoot || '').trim() || GAME_DIR;
@@ -1094,7 +1095,7 @@ ipcMain.handle('mods-install-direct', async (_, options: any) => {
 
 function emitProgress(payload: any): void {
   for (const win of BrowserWindow.getAllWindows()) {
-    win.webContents.send('mod-download-progress', payload);
+    win.webContents.send(CHANNELS.modDownloadProgress, payload);
   }
 }
 
@@ -1364,7 +1365,7 @@ export async function installModrinthProjectTo(projectId: string, gameVersion: s
 }
 
 
-ipcMain.handle('mods-install', async (_, options: any) => {
+ipcMain.handle(CHANNELS.modsInstall, async (_, options: any) => {
   setShouldCancelDownload(false);
   const sourceId: string = String(options?.source || 'modrinth');
   const source: ModSourceConfig | null = resolveModSource(sourceId);
@@ -1414,4 +1415,4 @@ ipcMain.handle('mods-install', async (_, options: any) => {
 });
 
 
-ipcMain.handle('get-mods-dir', (_, versionId?: string, root?: string) => versionId ? path.join(getVersionGameDir(versionId, root || GAME_DIR), 'mods') : path.join(GAME_DIR, 'mods'));
+ipcMain.handle(CHANNELS.getModsDir, (_, versionId?: string, root?: string) => versionId ? path.join(getVersionGameDir(versionId, root || GAME_DIR), 'mods') : path.join(GAME_DIR, 'mods'));

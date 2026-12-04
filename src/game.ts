@@ -6,6 +6,8 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 
 // __IMPORTS_BEGIN__
 import { app, dialog, ipcMain, shell } from 'electron';
@@ -485,7 +487,7 @@ export function startGameMonitor(): void {
     pushGameTitle();
 
     if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('game-status', gameStatusSnapshot(true, probe.memoryMB));
+      mainWindow.webContents.send(CHANNELS.gameStatus, gameStatusSnapshot(true, probe.memoryMB));
     }
   };
 
@@ -511,11 +513,11 @@ export function finishGameSession(exitCode: number | null, crashInfo: any): void
   setActiveSession(null);
 
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('game-status', gameStatusSnapshot(false, null, exitCode));
+    mainWindow.webContents.send(CHANNELS.gameStatus, gameStatusSnapshot(false, null, exitCode));
     if (crashInfo) {
-      mainWindow.webContents.send('game-crashed', crashInfo);
+      mainWindow.webContents.send(CHANNELS.gameCrashed, crashInfo);
     }
-    mainWindow.webContents.send('game-closed', exitCode === null ? 0 : exitCode);
+    mainWindow.webContents.send(CHANNELS.gameClosed, exitCode === null ? 0 : exitCode);
   }
 
   resetGameState();
@@ -549,7 +551,7 @@ export function maskLaunchArgs(args: string[]): string[] {
 }
 
 
-ipcMain.handle('cancel-launch', async () => {
+ipcMain.handle(CHANNELS.cancelLaunch, async () => {
   launchCancelFlag = true;
   writeLog('[启动] 用户取消启动');
   let killed = false;
@@ -918,7 +920,7 @@ export function applyGameLanguage(gameDir: string, langCode: string): void {
 }
 
 
-ipcMain.handle('launch-minecraft', async (_, opt: any) => {
+ipcMain.handle(CHANNELS.launchMinecraft, async (_, opt: any) => {
   try {
     
     launchCancelFlag = false;
@@ -1077,7 +1079,7 @@ ipcMain.handle('launch-minecraft', async (_, opt: any) => {
       writeLog(`[Java] Java ${javaVersionToUse} 未安装，自动开始下载`);
 
       if (mainWindow) {
-        mainWindow.webContents.send('java-auto-download-start', {
+        mainWindow.webContents.send(CHANNELS.javaAutoDownloadStart, {
           javaVersion: javaVersionToUse,
           mcVersion: versionId
         });
@@ -1095,7 +1097,7 @@ ipcMain.handle('launch-minecraft', async (_, opt: any) => {
         writeLog(`[Java] Java ${javaVersionToUse} 安装成功: ${java}`);
 
         if (mainWindow) {
-          mainWindow.webContents.send('java-auto-download-complete', {
+          mainWindow.webContents.send(CHANNELS.javaAutoDownloadComplete, {
             javaVersion: javaVersionToUse,
             javaPath: java
           });
@@ -1238,13 +1240,13 @@ ipcMain.handle('launch-minecraft', async (_, opt: any) => {
       stdoutData += text;
       captureOutput(text);
       if (mainWindow) {
-        mainWindow.webContents.send('game-log', text);
+        mainWindow.webContents.send(CHANNELS.gameLog, text);
       }
 
       if (text.includes('LWJGL Version') || text.includes('OpenGL version') || text.includes('Window')) {
         writeLog(`[启动] 检测到窗口初始化日志`);
         if (mainWindow) {
-          mainWindow.webContents.send('game-window-created', { pid: proc.pid });
+          mainWindow.webContents.send(CHANNELS.gameWindowCreated, { pid: proc.pid });
         }
       }
     });
@@ -1253,13 +1255,13 @@ ipcMain.handle('launch-minecraft', async (_, opt: any) => {
       stderrData += text;
       captureOutput(text);
       if (mainWindow) {
-        mainWindow.webContents.send('game-log', text);
+        mainWindow.webContents.send(CHANNELS.gameLog, text);
       }
 
       if (text.includes('LWJGL Version') || text.includes('OpenGL version') || text.includes('Window')) {
         writeLog(`[启动] 检测到窗口初始化日志`);
         if (mainWindow) {
-          mainWindow.webContents.send('game-window-created', { pid: proc.pid });
+          mainWindow.webContents.send(CHANNELS.gameWindowCreated, { pid: proc.pid });
         }
       }
     });
@@ -1311,9 +1313,9 @@ ipcMain.handle('launch-minecraft', async (_, opt: any) => {
           refreshActiveGameTitle();
         }
         if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.webContents.send('game-status', gameStatusSnapshot(true, null));
+          mainWindow.webContents.send(CHANNELS.gameStatus, gameStatusSnapshot(true, null));
           // 这个进程崩了还是要弹窗，只是整体会话没结束
-          if (crashInfo) mainWindow.webContents.send('game-crashed', crashInfo);
+          if (crashInfo) mainWindow.webContents.send(CHANNELS.gameCrashed, crashInfo);
         }
         return;
       }
@@ -1355,7 +1357,7 @@ export async function detectGameWindow(pid: number): Promise<void> {
     // Linux 没有按 PID 找窗口的可靠办法；启动日志里出现 LWJGL/OpenGL 时另有事件，这里只等一小会儿
     await new Promise<void>((resolve) => setTimeout(resolve, 1500));
     if (mainWindow && !launchCancelFlag && gameSessions.has(pid)) {
-      mainWindow.webContents.send('game-window-created', { pid, windowDetected: false });
+      mainWindow.webContents.send(CHANNELS.gameWindowCreated, { pid, windowDetected: false });
     }
     return;
   }
@@ -1388,7 +1390,7 @@ export async function detectGameWindow(pid: number): Promise<void> {
       clearInterval(cancelCheck);
       try { detector.kill(); } catch {}
       if (mainWindow && !launchCancelFlag) {
-        mainWindow.webContents.send('game-window-created', { pid, timeout: true });
+        mainWindow.webContents.send(CHANNELS.gameWindowCreated, { pid, timeout: true });
       }
       done();
     }, 8000);
@@ -1425,7 +1427,7 @@ export async function detectGameWindow(pid: number): Promise<void> {
       }
 
       if (mainWindow) {
-        mainWindow.webContents.send('game-window-created', { pid, windowDetected: output.includes('FOUND') });
+        mainWindow.webContents.send(CHANNELS.gameWindowCreated, { pid, windowDetected: output.includes('FOUND') });
       }
       done();
     });
@@ -1435,7 +1437,7 @@ export async function detectGameWindow(pid: number): Promise<void> {
       clearTimeout(timeout);
       writeLog(`[启动] 窗口检测器启动失败: ${err.message}`);
       if (mainWindow && !launchCancelFlag) {
-        mainWindow.webContents.send('game-window-created', { pid, error: true });
+        mainWindow.webContents.send(CHANNELS.gameWindowCreated, { pid, error: true });
       }
       done();
     });
@@ -1443,20 +1445,20 @@ export async function detectGameWindow(pid: number): Promise<void> {
 }
 
 
-ipcMain.handle('get-game-status', async () => {
+ipcMain.handle(CHANNELS.getGameStatus, async () => {
   if (!currentGamePid || !gameSessionActive) return gameStatusSnapshot(false, null, null);
   const probe: any = await readGameProcessProbe(currentGamePid);
   return gameStatusSnapshot(true, probe.memoryMB);
 });
 
 
-ipcMain.handle('get-game-log-tail', () => {
+ipcMain.handle(CHANNELS.getGameLogTail, () => {
   return currentGameLog;
 });
 
 // 「查看日志」直接打开日志文件（游戏自己的 logs/latest.log），不是自制的查看窗口
 
-ipcMain.handle('open-game-log', async (_: any, targetDir?: string) => {
+ipcMain.handle(CHANNELS.openGameLog, async (_: any, targetDir?: string) => {
   try {
     const gameDir: string = targetDir || currentGameGameDir || GAME_DIR;
     const logFile: string = path.join(gameDir, 'logs', 'latest.log');
@@ -1476,7 +1478,7 @@ ipcMain.handle('open-game-log', async (_: any, targetDir?: string) => {
 });
 
 
-ipcMain.handle('stop-game', async () => {
+ipcMain.handle(CHANNELS.stopGame, async () => {
   const pids: number[] = Array.from(gameSessions.keys());
   if (!pids.length) {
     writeLog('[启动] 结束游戏：当前没有运行中的进程');
@@ -1515,7 +1517,7 @@ function crashRecordFromInfo(info: any): CrashRecord {
 }
 
 
-ipcMain.handle('analyze-crash', (_: any, info: any) => {
+ipcMain.handle(CHANNELS.analyzeCrash, (_: any, info: any) => {
   try {
     return { success: true, analysis: analyzeCrash(crashRecordFromInfo(info)) };
   } catch (e: any) {
@@ -1525,7 +1527,7 @@ ipcMain.handle('analyze-crash', (_: any, info: any) => {
 });
 
 
-ipcMain.handle('export-error-report', async (_: any, info: any) => {
+ipcMain.handle(CHANNELS.exportErrorReport, async (_: any, info: any) => {
   try {
     if (!mainWindow) return { success: false, error: 'Window is not available' };
 

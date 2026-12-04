@@ -1,28 +1,7 @@
+// 只常驻中英文：中文原文和英文 key 是反查表的基础，其余语言由主进程按需读取、
+// 通过 IPC 注入渲染层，避免把 25 份语言包全打进 renderer bundle。
 import enUS from './locales/en-US.json';
 import zhCN from './locales/zh-CN.json';
-import zhTW from './locales/zh-TW.json';
-import ja from './locales/ja.json';
-import ko from './locales/ko.json';
-import ru from './locales/ru.json';
-import de from './locales/de.json';
-import fr from './locales/fr.json';
-import es from './locales/es.json';
-import pt from './locales/pt.json';
-import it from './locales/it.json';
-import nl from './locales/nl.json';
-import pl from './locales/pl.json';
-import uk from './locales/uk.json';
-import tr from './locales/tr.json';
-import ar from './locales/ar.json';
-import fa from './locales/fa.json';
-import he from './locales/he.json';
-import hi from './locales/hi.json';
-import bn from './locales/bn.json';
-import id from './locales/id.json';
-import ms from './locales/ms.json';
-import vi from './locales/vi.json';
-import th from './locales/th.json';
-import el from './locales/el.json';
 
 export interface LocaleMeta {
   code: string;
@@ -61,31 +40,18 @@ export const LOCALES: LocaleMeta[] = [
 
 const DICTIONARIES: Record<string, Record<string, string>> = {
   'en-US': enUS as Record<string, string>,
-  'zh-CN': zhCN as Record<string, string>,
-  'zh-TW': zhTW as Record<string, string>,
-  ja: ja as Record<string, string>,
-  ko: ko as Record<string, string>,
-  ru: ru as Record<string, string>,
-  de: de as Record<string, string>,
-  fr: fr as Record<string, string>,
-  es: es as Record<string, string>,
-  pt: pt as Record<string, string>,
-  it: it as Record<string, string>,
-  nl: nl as Record<string, string>,
-  pl: pl as Record<string, string>,
-  uk: uk as Record<string, string>,
-  tr: tr as Record<string, string>,
-  ar: ar as Record<string, string>,
-  fa: fa as Record<string, string>,
-  he: he as Record<string, string>,
-  hi: hi as Record<string, string>,
-  bn: bn as Record<string, string>,
-  id: id as Record<string, string>,
-  ms: ms as Record<string, string>,
-  vi: vi as Record<string, string>,
-  th: th as Record<string, string>,
-  el: el as Record<string, string>,
+  'zh-CN': zhCN as Record<string, string>
 };
+
+/** 主进程懒加载 / 渲染层 IPC 注入共用：注册一份语言字典 */
+export function registerDictionary(code: string, dictionary: Record<string, string> | null | undefined): void {
+  if (!code || !dictionary || typeof dictionary !== 'object') return;
+  DICTIONARIES[code] = dictionary;
+}
+
+export function getDictionary(code: string = currentLocale): Record<string, string> {
+  return DICTIONARIES[code] || {};
+}
 
 // 早期版本用中文原文当 key；保留一张反查表，旧调用点和新 key 可以共存。
 const ZH_TO_KEY: Record<string, string> = {};

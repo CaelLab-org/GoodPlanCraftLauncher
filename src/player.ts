@@ -6,6 +6,8 @@
  * Project: https://gamets.caellab.com/gpcl/
  */
 
+import { CHANNELS } from './ipc-channels';
+
 
 // __IMPORTS_BEGIN__
 import { app, ipcMain } from 'electron';
@@ -61,17 +63,17 @@ export function pushRecentPlayer(recent: string[], name: string): string[] {
 }
 
 
-ipcMain.handle('get-player-name', () => {
+ipcMain.handle(CHANNELS.getPlayerName, () => {
   return readPlayerFile().name;
 });
 
 
-ipcMain.handle('get-player-names', () => {
+ipcMain.handle(CHANNELS.getPlayerNames, () => {
   return readPlayerFile();
 });
 
 
-ipcMain.handle('save-player-name', (_: any, name: string) => {
+ipcMain.handle(CHANNELS.savePlayerName, (_: any, name: string) => {
   const current: { name: string; recent: string[] } = readPlayerFile();
   const clean: string = (name || '').trim() || 'GPCL_Player';
   const recent: string[] = pushRecentPlayer(current.recent, clean);
@@ -80,7 +82,7 @@ ipcMain.handle('save-player-name', (_: any, name: string) => {
 });
 
 
-ipcMain.handle('delete-player-name', (_: any, name: string) => {
+ipcMain.handle(CHANNELS.deletePlayerName, (_: any, name: string) => {
   const current: { name: string; recent: string[] } = readPlayerFile();
   const target: string = String(name || '').trim().toLowerCase();
   const recent: string[] = current.recent.filter((item: string) => item.toLowerCase() !== target);
