@@ -16,8 +16,10 @@ fs.mkdirSync(DIST, { recursive: true });
 // bundle:false 只编译列出的入口，主进程拆成多文件后必须全部列出，否则 dist/ 缺文件、
 // require 直接失败。types.ts 是纯类型，没有运行时输出。
 async function buildMain() {
+  // preload 单独打包：沙箱化的 preload 只能 require('electron')，
+  // 多文件输出里的 require('./ipc-channels') 会让整个 preload 加载失败。
   const mainEntries = fs.readdirSync(SRC)
-    .filter(f => f.endsWith('.ts') && f !== 'types.ts')
+    .filter(f => f.endsWith('.ts') && f !== 'types.ts' && f !== 'preload.ts')
     .map(f => `src/${f}`);
   mainEntries.push('src/i18n/index.ts');
 
@@ -31,7 +33,27 @@ async function buildMain() {
     outbase: 'src',
     sourcemap: false,
   });
-  console.log(`✅ main process 编译完成 (${mainEntries.length} 个模块)`);
+  await esbuild.build({
+    entryPoints: ['src/preload.ts'],
+    bundle: true,
+    platform: 'node',
+    target: 'node18',
+    format: 'cjs',
+    outdir: 'dist',
+    outbase: 'src',
+    external: ['electron'],
+    sourcemap: false,
+  });
+
+  // preload 在沙箱里只能 require('electron')，留下任何本地或内置模块的 require
+  // 都会让整个 preload 加载失败：窗口照常显示，但界面全死。
+  const preloadOut = fs.readFileSync(path.join(DIST, 'preload.js'), 'utf8');
+  const requires = [...preloadOut.matchAll(/require\(\s*(["'])(.*?)\1\s*\)/g)].map(m => m[2]);
+  const badRequires = [...new Set(requires)].filter(name => name !== 'electron');
+  if (badRequires.length) {
+    throw new Error(`preload 只能 require('electron')，发现: ${badRequires.join(', ')}`);
+  }
+  console.log(`✅ main process 编译完成 (${mainEntries.length} 个模块 + preload)`);
 }
 
 // 编译 renderer → dist/renderer/renderer.js (单文件输出)
