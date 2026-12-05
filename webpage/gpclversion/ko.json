@@ -1,8 +1,29 @@
 {
   "schema": 1,
-  "latest": "1.10.1",
-  "updated": "2026-12-04",
+  "latest": "1.10.2",
+  "updated": "2026-12-05",
   "versions": [
+    {
+      "version": "1.10.2",
+      "anchor": "v1-10-2",
+      "date": "2026-12-05",
+      "title": "1.10.1이 시작 화면에서 멈추는 문제 수정",
+      "log": [
+        "1.10.1에서 실행 후 시작 화면에 멈춰 조작할 수 없던 문제를 수정했습니다.",
+        "1.10.1을 사용 중이라면 웹사이트에서 이 버전을 내려받아 설치하세요. 1.10.1은 스스로 업데이트를 확인할 수 없습니다.",
+        "이 버전을 설치하면 이후 자동 업데이트가 정상적으로 동작합니다.",
+        "시작 스모크 테스트를 추가해 실행되지 않는 빌드는 배포 전에 걸러집니다."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.2-Setup.exe",
+        "file": "GPCL-1.10.2-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.2-linux-x64.tar.gz",
+      "linuxSha256": "c6263fee9fbebd7320bd7dbebcb14f39c732b462c9d3fd6f5196df99d69d58e8",
+      "linuxSize": "100.8 MB"
+    },
     {
       "version": "1.10.1",
       "anchor": "v1-10-1",

@@ -1,8 +1,29 @@
 {
   "schema": 1,
-  "latest": "1.10.1",
-  "updated": "2026-12-04",
+  "latest": "1.10.2",
+  "updated": "2026-12-05",
   "versions": [
+    {
+      "version": "1.10.2",
+      "anchor": "v1-10-2",
+      "date": "2026-12-05",
+      "title": "1.10.1 blijft niet meer hangen op het startscherm",
+      "log": [
+        "Opgelost: 1.10.1 bleef na het starten op het startscherm hangen, waardoor de interface niet bruikbaar was.",
+        "Gebruik je 1.10.1? Download en installeer deze versie van de website; 1.10.1 kan zelf niet op updates controleren.",
+        "Na installatie werken automatische updates weer normaal.",
+        "Een opstart-smoketest voorkomt nu dat een versie die niet start wordt uitgebracht."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.2-Setup.exe",
+        "file": "GPCL-1.10.2-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.2-linux-x64.tar.gz",
+      "linuxSha256": "c6263fee9fbebd7320bd7dbebcb14f39c732b462c9d3fd6f5196df99d69d58e8",
+      "linuxSize": "100.8 MB"
+    },
     {
       "version": "1.10.1",
       "anchor": "v1-10-1",

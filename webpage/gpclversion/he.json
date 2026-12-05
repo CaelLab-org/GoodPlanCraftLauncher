@@ -1,8 +1,29 @@
 {
   "schema": 1,
-  "latest": "1.10.1",
-  "updated": "2026-12-04",
+  "latest": "1.10.2",
+  "updated": "2026-12-05",
   "versions": [
+    {
+      "version": "1.10.2",
+      "anchor": "v1-10-2",
+      "date": "2026-12-05",
+      "title": "תוקנה התקיעה של 1.10.1 במסך הפתיחה",
+      "log": [
+        "תוקנה התקיעה של 1.10.1 במסך הפתיחה לאחר ההפעלה, שגרמה לכך שלא ניתן היה להשתמש בממשק.",
+        "אם אתם משתמשים ב-1.10.1, הורידו והתקינו גרסה זו מהאתר; 1.10.1 אינו יכול לבדוק עדכונים בעצמו.",
+        "לאחר התקנת גרסה זו, העדכונים האוטומטיים יחזרו לפעול כרגיל.",
+        "נוסף מבחן הפעלה מהיר שמזהה גרסאות שאינן נפתחות לפני פרסומן."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.2-Setup.exe",
+        "file": "GPCL-1.10.2-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.2-linux-x64.tar.gz",
+      "linuxSha256": "c6263fee9fbebd7320bd7dbebcb14f39c732b462c9d3fd6f5196df99d69d58e8",
+      "linuxSize": "100.8 MB"
+    },
     {
       "version": "1.10.1",
       "anchor": "v1-10-1",

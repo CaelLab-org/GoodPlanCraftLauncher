@@ -2,7 +2,7 @@
 
 轻量、开源的 Minecraft 启动器，跨平台桌面端（Windows / Linux），基于 Electron + TypeScript。
 
-[![Version](https://img.shields.io/badge/version-1.9.2-blue.svg)](https://github.com/CaelLab-org/GoodPlanCraftLauncher/releases)
+[![Version](https://img.shields.io/badge/version-1.10.2-blue.svg)](https://github.com/CaelLab-org/GoodPlanCraftLauncher/releases)
 [![License](https://img.shields.io/badge/license-CaelLab%20BY--SA%203-green.svg)](LICENSE)
 
 官网：<https://gamets.caellab.com/gpcl/>
@@ -21,7 +21,7 @@
 
 到 [Releases](https://github.com/CaelLab-org/GoodPlanCraftLauncher/releases) 下载 `GPCL-<版本>-Setup.exe`，或从官网下载。
 
-- 最新版本：**v1.9.2**（2026-10-24）
+- 最新版本：**v1.10.2**（2026-12-05）
 - 系统要求：Windows 10 / 11 64 位；Linux x64（实验性，Releases 里提供 tar.gz）
 - 磁盘占用：安装后约 360 MB（不含 Minecraft 游戏本体与各版本文件）
 - Java 运行时：启动器会按游戏版本自动补齐对应版本，无需手动装

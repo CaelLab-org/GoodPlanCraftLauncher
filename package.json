@@ -1,6 +1,6 @@
 {
   "name": "gpcl",
-  "version": "1.10.1",
+  "version": "1.10.2",
   "description": "Minecraft 启动器",
   "main": "main.js",
   "scripts": {
@@ -17,7 +17,8 @@
     "typecheck": "tsc --noEmit",
     "clean": "if (Test-Path dist) { Remove-Item -Recurse -Force dist }",
     "clean:linux": "rm -rf dist",
-    "test": "npm run build-ts && node --test test/shared.test.mjs"
+    "test": "npm run build-ts && node --test test/shared.test.mjs",
+    "test:smoke": "npm run build-ts && node test/smoke.mjs"
   },
   "keywords": [],
   "author": "CaelLab",

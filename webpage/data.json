@@ -2,6 +2,26 @@
     "Launcher": [
         {
             "name": "version",
+            "key": "1.10.2"
+        },
+        {
+            "name": "versiontitle",
+            "key": "修复 1.10.1 卡在开场画面"
+        },
+        {
+            "name": "versiontitle_en",
+            "key": "Fixes 1.10.1 hanging on the splash screen"
+        },
+        {
+            "name": "versionlog",
+            "key": "修复 1.10.1 启动后停在开场画面、界面无法操作的问题。<br>如果你正在使用 1.10.1，请从官网下载并安装这一版；1.10.1 无法自行检查更新。<br>安装本版后，后续版本的自动更新恢复正常。<br>发布前新增启动冒烟测试，启动器起不来时会在打包阶段被拦下。"
+        },
+        {
+            "name": "versionlog_en",
+            "key": "Fixed 1.10.1 getting stuck on the splash screen after launch, leaving the interface unusable.<br>If you are on 1.10.1, download and install this version from the website; 1.10.1 cannot check for updates.<br>After installing this version, automatic updates work normally again.<br>Added a startup smoke test so a launcher that fails to start is caught before release."
+        },
+        {
+            "name": "version",
             "key": "1.10.1"
         },
         {

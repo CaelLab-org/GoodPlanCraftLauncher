@@ -1,8 +1,29 @@
 {
   "schema": 1,
-  "latest": "1.10.1",
-  "updated": "2026-12-04",
+  "latest": "1.10.2",
+  "updated": "2026-12-05",
   "versions": [
+    {
+      "version": "1.10.2",
+      "anchor": "v1-10-2",
+      "date": "2026-12-05",
+      "title": "Correctif pour 1.10.1 bloqué sur l'écran de démarrage",
+      "log": [
+        "Correction de 1.10.1 qui restait bloqué sur l'écran de démarrage, rendant l'interface inutilisable.",
+        "Si vous utilisez 1.10.1, téléchargez et installez cette version depuis le site ; 1.10.1 ne peut pas vérifier les mises à jour.",
+        "Après l'installation, les mises à jour automatiques fonctionnent à nouveau.",
+        "Un test de démarrage rapide empêche désormais de publier une version qui ne démarre pas."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.2-Setup.exe",
+        "file": "GPCL-1.10.2-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.10.2-linux-x64.tar.gz",
+      "linuxSha256": "c6263fee9fbebd7320bd7dbebcb14f39c732b462c9d3fd6f5196df99d69d58e8",
+      "linuxSize": "100.8 MB"
+    },
     {
       "version": "1.10.1",
       "anchor": "v1-10-1",
