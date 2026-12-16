@@ -23,6 +23,7 @@ import { isDeveloperMode, setIsDeveloperMode } from './state';
 
 import './auth';
 import './download';
+import './external-auth';
 import './game';
 import './instance';
 import './java';

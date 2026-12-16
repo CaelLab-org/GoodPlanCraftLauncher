@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.10.2",
-  "updated": "2026-12-05",
+  "latest": "1.11.0",
+  "updated": "2026-12-16",
   "versions": [
+    {
+      "version": "1.11.0",
+      "anchor": "v1-11-0",
+      "date": "2026-12-16",
+      "title": "Externe Anmeldung und Verwaltung installierter Mods",
+      "log": [
+        "Externe Anmeldung ergänzt (Authlib-Injector / Yggdrasil): Auf der Anmeldeseite zu „Extern“ wechseln, Serveradresse und Konto eingeben; das Token wird vor dem Start automatisch erneuert.",
+        "Zugangsdaten des externen Kontos bleiben auf dem Gerät; sie werden verschlüsselt, wenn das System es unterstützt, andernfalls wird das Passwort nicht auf die Festplatte geschrieben.",
+        "In den Versionseinstellungen gibt es jetzt „Mod-Verwaltung“: installierte Mods ansehen, aktivieren, deaktivieren, löschen oder aus einer lokalen Datei installieren.",
+        "Installierte Mods können auf Updates geprüft und einzeln oder alle zusammen aktualisiert werden; der deaktivierte Zustand bleibt erhalten.",
+        "Vor dem Installieren eines Mods wird gewarnt, wenn in dieser Version bereits ein Mod mit demselben Namen existiert, und vor dem Ersetzen nachgefragt.",
+        "Neue Funktion „Dateien prüfen und reparieren“: prüft Client, Bibliotheken, Ressourcen und entpackte Natives gegen das Versionsmanifest und lädt nur fehlende oder beschädigte Dateien neu.",
+        "Die Startanimation folgt nun echten Startphasen und zeigt beim Java-Download den tatsächlichen Fortschritt statt eines zufälligen Fortschrittsbalkens.",
+        "Der Startbildschirm wartet nicht mehr fest 2 Sekunden; sobald alles bereit ist, öffnet sich das Hauptfenster mit einer schlichteren zentrierten Karte."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-Setup.exe",
+        "file": "GPCL-1.11.0-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-linux-x64.tar.gz",
+      "linuxSha256": "44096351900a52365ad020b4846d14af5cf22c92faad3cb55b76b1f37fb21238",
+      "linuxSize": "100.9 MB"
+    },
     {
       "version": "1.10.2",
       "anchor": "v1-10-2",

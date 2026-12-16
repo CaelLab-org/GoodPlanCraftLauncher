@@ -44,18 +44,13 @@
 </head>
 <body>
   <div id="boot-splash" class="boot-splash">
-    <div class="boot-particles" id="boot-particles"></div>
     <div class="boot-splash-content" id="boot-splash-content">
       <div class="boot-logo">
-        <img src="logo.png" alt="GPCL Logo">
+        <img src="logo.png" alt="GPCL">
       </div>
-      <div class="boot-brand">
-        <span class="highlight">G</span>ood <span class="highlight">P</span>lan <span class="highlight">C</span>raft <span class="highlight">L</span>auncher
-      </div>
+      <div class="boot-brand">GoodPlanCraftLauncher</div>
       <div class="boot-version" id="boot-version">-</div>
-      <div class="boot-powered">
-        Powered by <a href="https://www.caellab.com/" target="_blank">虚舟实验室(CaelLab)</a> &amp; You
-      </div>
+      <div class="boot-splash-loader" aria-hidden="true"><span></span></div>
     </div>
   </div>
 
@@ -113,6 +108,9 @@
             <div class="auth-tabs">
               <button id="auth-microsoft" class="auth-tab" type="button">
                 <span class="auth-label"><span class="icon icon-diamond"></span> <span data-i18n="ui.microsoft">Microsoft</span></span>
+              </button>
+              <button id="auth-external" class="auth-tab" type="button">
+                <span class="auth-label"><span class="icon icon-globe"></span> <span data-i18n="ui.external">External</span></span>
               </button>
               <button id="auth-offline" class="auth-tab auth-tab-active" type="button">
                 <span class="auth-label"><span class="icon icon-user"></span> <span data-i18n="ui.offline">Offline</span></span>
@@ -173,6 +171,37 @@
                 <a id="auth-mc-bind-getcode" class="auth-account-link hidden" href="#" data-i18n="ui.mc_bind_get_code">Get the code at minecraft.caellab.com</a>
               </div>
             </div>
+
+            <div id="auth-external-panel" class="auth-ms-panel hidden">
+              <div id="auth-external-signed-out" class="auth-ms-state">
+                <div class="auth-ms-title" data-i18n="ui.external_sign_in_title">Sign in with an external account</div>
+                <div class="auth-ms-note" data-i18n="ui.external_sign_in_note">Authlib-Injector / Yggdrasil servers, such as LittleSkin</div>
+                <div class="auth-ext-field">
+                  <label class="auth-ext-label" for="auth-external-server" data-i18n="ui.external_api_root">Auth server URL</label>
+                  <input id="auth-external-server" class="auth-ext-input" type="url" placeholder="https://littleskin.cn/api/yggdrasil" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="auth-ext-field">
+                  <label class="auth-ext-label" for="auth-external-username" data-i18n="ui.external_username">Email / username</label>
+                  <input id="auth-external-username" class="auth-ext-input" type="text" autocomplete="username" spellcheck="false">
+                </div>
+                <div class="auth-ext-field">
+                  <label class="auth-ext-label" for="auth-external-password" data-i18n="ui.external_password">Password</label>
+                  <input id="auth-external-password" class="auth-ext-input" type="password" autocomplete="current-password">
+                </div>
+                <button id="auth-external-login" class="auth-ms-primary" type="button">
+                  <span class="icon icon-globe"></span>
+                  <span id="auth-external-login-label" data-i18n="ui.external_login">Sign in</span>
+                </button>
+                <div id="auth-external-error" class="auth-ms-error hidden"></div>
+              </div>
+              <div id="auth-external-signed-in" class="auth-ms-state hidden">
+                <div id="auth-external-who" class="auth-ms-title"></div>
+                <div id="auth-external-server-text" class="auth-ms-note"></div>
+                <div class="auth-ms-actions">
+                  <button id="auth-external-logout" class="auth-ms-secondary" type="button" data-i18n="ui.sign_out">Sign out</button>
+                </div>
+              </div>
+            </div>
             
             <div class="username-input-group" id="username-input-group">
               <label for="username" class="username-label"></label>
@@ -223,12 +252,28 @@
                     <button class="setting-btn" id="version-open-folder-btn" data-i18n="ui.open">Open</button>
                   </div>
 
+                  <div class="setting-item">
+                    <div class="setting-info">
+                      <div class="setting-label" data-i18n="ui.verify_game_files">Verify game files</div>
+                      <div class="setting-desc" data-i18n="ui.verify_game_files_desc">Check the client, libraries and assets against the version manifest and repair missing or damaged files</div>
+                    </div>
+                    <button class="setting-btn" id="version-verify-files-btn" data-i18n="ui.verify_and_repair">Verify &amp; repair</button>
+                  </div>
+
                   <div class="setting-item hidden" id="version-mod-folder-item">
                     <div class="setting-info">
                       <div class="setting-label" data-i18n="ui.mods_folder">Mods folder</div>
                       <div class="setting-desc" data-i18n="ui.open_the_mods_folder_this_version_actually_uses">Open the mods folder this version actually uses</div>
                     </div>
                     <button class="setting-btn" id="version-open-mods-btn" data-i18n="ui.open">Open</button>
+                  </div>
+
+                  <div class="setting-item hidden" id="version-manage-mods-item">
+                    <div class="setting-info">
+                      <div class="setting-label" data-i18n="ui.mods">Mods</div>
+                      <div class="setting-desc" data-i18n="ui.manage_installed_mods_desc">Enable, disable, delete or update installed mods</div>
+                    </div>
+                    <button class="setting-btn" id="version-manage-mods-btn" data-i18n="ui.manage">Manage</button>
                   </div>
 
                   <div class="setting-item hidden" id="version-shader-folder-item">
@@ -1900,50 +1945,28 @@
 
   <div id="launch-animation-overlay" class="launch-animation-overlay hidden">
     <div class="launch-animation-content">
-      <div class="pickaxe-container">
-        <div class="pickaxe" id="pickaxe">
-          <svg viewBox="0 0 64 64" width="80" height="80">
-            <rect x="22" y="28" width="4" height="32" fill="#8D6E63"/>
-            <rect x="21" y="28" width="2" height="32" fill="#A1887F"/>
-            <rect x="27" y="28" width="1" height="32" fill="#6D4C41"/>
-            <rect x="20" y="24" width="10" height="4" fill="#006064"/>
-            <rect x="18" y="18" width="10" height="6" fill="#00838F"/>
-            <rect x="16" y="12" width="6" height="6" fill="#0097A7"/>
-            <polygon points="24,20 54,10 54,25 24,30" fill="#4DD0E1"/>
-            <polygon points="24,30 54,25 54,35 24,38" fill="#26C6DA"/>
-            <polygon points="24,20 54,10 39,5" fill="#80DEEA"/>
-            <polygon points="54,10 59,15 54,25" fill="#00ACC1"/>
-            <polygon points="24,20 24,30 19,25" fill="#00BCD4"/>
+      <div class="launch-visual">
+        <div class="launch-ring">
+          <svg viewBox="0 0 128 128" aria-hidden="true">
+            <circle class="launch-ring-track" cx="64" cy="64" r="56"/>
+            <circle class="launch-ring-value" cx="64" cy="64" r="56" pathLength="100"/>
           </svg>
-        </div>
-        <div class="block-container">
-          <div class="block" id="block">
-            <svg viewBox="0 0 64 64" width="60" height="60">
-              <rect x="2" y="2" width="60" height="60" fill="#3E3E3E" stroke="#2a2a2a" stroke-width="2"/>
-              <rect x="6" y="6" width="12" height="12" fill="#4a4a4a"/>
-              <rect x="22" y="8" width="10" height="8" fill="#353535"/>
-              <rect x="40" y="4" width="14" height="10" fill="#484848"/>
-              <rect x="4" y="24" width="16" height="14" fill="#424242"/>
-              <rect x="26" y="20" width="12" height="12" fill="#383838"/>
-              <rect x="44" y="18" width="10" height="14" fill="#454545"/>
-              <rect x="6" y="42" width="14" height="10" fill="#3a3a3a"/>
-              <rect x="24" y="38" width="18" height="12" fill="#404040"/>
-              <rect x="46" y="36" width="12" height="16" fill="#464646"/>
-              <rect x="8" y="54" width="10" height="8" fill="#393939"/>
-              <rect x="24" y="52" width="14" height="10" fill="#434343"/>
-              <rect x="42" y="54" width="16" height="8" fill="#474747"/>
-            </svg>
+          <div class="launch-logo">
+            <img src="logo.png" alt="GPCL">
           </div>
-          <div class="particles" id="particles"></div>
         </div>
       </div>
       
+      <div id="launch-version-info" class="launch-version-info"></div>
       <div class="launch-status">
-        <div id="launch-status-text" class="status-text" data-i18n="ui.launching_game">Launching game...</div>
-        <div id="launch-progress-bar" class="progress-bar-container">
-          <div id="launch-progress-fill" class="progress-bar-fill"></div>
+        <div class="launch-status-row">
+          <span class="launch-stage-dot" aria-hidden="true"></span>
+          <span id="launch-status-text" class="status-text" data-i18n="ui.launching_game" role="status">Launching game...</span>
+          <span id="launch-percent" class="launch-percent">0%</span>
         </div>
-        <div id="launch-version-info" class="version-info"></div>
+        <div id="launch-progress-bar" class="launch-progress-bar">
+          <div id="launch-progress-fill" class="launch-progress-fill"></div>
+        </div>
       </div>
       
       <button id="launch-cancel-btn" class="launch-cancel-btn" data-i18n="ui.cancel_launch">Cancel launch</button>
@@ -1996,6 +2019,36 @@
         <div class="mod-target-actions-right">
           <button id="mod-target-cancel" class="mod-target-btn" type="button" data-i18n="ui.cancel">Cancel</button>
           <button id="mod-target-confirm" class="mod-target-btn primary" type="button" data-i18n="ui.install">Install</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mod-manager-overlay" class="mod-target-overlay hidden">
+    <div class="mod-target-dialog mod-manager-dialog">
+      <div class="mod-target-header">
+        <h3 data-i18n="ui.mod_management">Mod management</h3>
+        <button id="mod-manager-close" class="mod-target-close" type="button" data-i18n-aria-label="ui.close" aria-label="Close"><span class="icon icon-close"></span></button>
+      </div>
+      <div id="mod-manager-version" class="mod-target-file"></div>
+      <div id="mod-manager-hint" class="mod-manager-hint hidden"></div>
+      <div class="mod-manager-toolbar">
+        <button id="mod-manager-install-file" class="mod-target-btn" type="button" data-i18n="ui.install_from_file">Install from file</button>
+        <button id="mod-manager-check-updates" class="mod-target-btn" type="button" data-i18n="ui.check_for_updates">Check for updates</button>
+        <button id="mod-manager-update-all" class="mod-target-btn primary hidden" type="button" data-i18n="ui.update_all">Update all</button>
+        <span id="mod-manager-status" class="mod-manager-status"></span>
+      </div>
+      <div class="mod-manager-filters">
+        <button class="mod-manager-filter active" type="button" data-filter="all" data-i18n="ui.all">All</button>
+        <button class="mod-manager-filter" type="button" data-filter="enabled" data-i18n="ui.enabled">Enabled</button>
+        <button class="mod-manager-filter" type="button" data-filter="disabled" data-i18n="ui.disabled">Disabled</button>
+        <button class="mod-manager-filter" type="button" data-filter="updates" data-i18n="ui.updates">Updates</button>
+      </div>
+      <div id="mod-manager-list" class="mod-target-list mod-manager-list"></div>
+      <div class="mod-target-actions">
+        <div></div>
+        <div class="mod-target-actions-right">
+          <button id="mod-manager-close-bottom" class="mod-target-btn" type="button" data-i18n="ui.close">Close</button>
         </div>
       </div>
     </div>

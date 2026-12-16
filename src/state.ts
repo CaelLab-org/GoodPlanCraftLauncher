@@ -37,6 +37,7 @@ export interface DownloadTask {
   sources: string[];
   dest: string;
   label: string;
+  expectedSha1?: string;
   resolve: () => void;
   reject: (reason?: any) => void;
 }

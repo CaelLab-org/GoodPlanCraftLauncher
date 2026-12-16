@@ -44,6 +44,7 @@ export interface GPCLApi {
   uninstallJava(javaVersion: string): Promise<any>;
   onJavaInstallDialog(callback: (data: any) => void): () => void;
   onGameWindowCreated(callback: (data: any) => void): () => void;
+  onLaunchStage(callback: (data: { stage: string; [key: string]: any }) => void): () => void;
   minimizeWindow(): Promise<void>;
   focusWindow(): Promise<void>;
   closeWindow(): Promise<void>;
@@ -90,10 +91,18 @@ export interface GPCLApi {
   modsProjectInfo(options: { source: string; ids: string[]; gameVersion: string; loader: string }): Promise<any>;
   modsInstall(options: ModInstallOptions): Promise<any>;
   modsInstallDirect(options: { url: string; fileName: string; targetVersionId?: string; versionRoot?: string; targetDir?: string; projectType?: ResourceProjectType }): Promise<any>;
+  modsList(options: { versionId?: string; root?: string; dir?: string }): Promise<any>;
+  modsSummary(options: { targets: Array<{ versionId?: string; root?: string; dir?: string }> }): Promise<any>;
+  modsSetEnabled(options: { versionId?: string; root?: string; dir?: string; file: string; enabled: boolean }): Promise<any>;
+  modsDelete(options: { versionId?: string; root?: string; dir?: string; file: string }): Promise<any>;
+  modsInstallFiles(options: { versionId?: string; root?: string; dir?: string }): Promise<any>;
+  modsCheckUpdates(options: { versionId: string; root?: string }): Promise<any>;
+  modsUpdateInstalled(options: { versionId: string; root?: string; file: string; projectId: string; modVersionId: string }): Promise<any>;
   modpackInstall(options: { source: string; projectId: string; versionId?: string; gameVersion?: string; instanceName?: string; maxConcurrent?: number }): Promise<any>;
   curseforgeLookup(options: { slug: string; gameVersion: string; loader: string; preferGameVersion?: string }): Promise<any>;
   getModsDir(versionId?: string, root?: string): Promise<string>;
   getVersionInfo(versionId: string, root?: string): Promise<any>;
+  repairVersionFiles(versionId: string, root?: string): Promise<any>;
   listInstalledVersions(): Promise<any>;
   onModDownloadProgress(callback: (data: any) => void): () => void;
   onInstallStage(callback: (data: any) => void): () => void;
@@ -107,6 +116,12 @@ export interface GPCLApi {
   getUpdateState(): Promise<any>;
   onUpdateDownloadProgress(callback: (data: any) => void): () => void;
   removeAllListeners(): void;
+
+  // 外置登录（Authlib-Injector / Yggdrasil）
+  startExternalAuth(options: { apiRoot: string; username: string; password: string }): Promise<any>;
+  getExternalAuth(): Promise<any>;
+  logoutExternalAuth(): Promise<any>;
+  refreshExternalAuth(): Promise<any>;
 
   // Microsoft 正版登录
   startMicrosoftAuth(): Promise<void>;
@@ -237,6 +252,8 @@ export interface LaunchOptions {
   authUuid?: string;
   authAccessToken?: string;
   authUserType?: string;
+  /** Authlib-Injector 的验证服务器地址；有值时启动游戏会注入 authlib-injector */
+  authlibApiRoot?: string;
 }
 
 /** Microsoft 登录结果 */

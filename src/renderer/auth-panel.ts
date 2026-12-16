@@ -13,7 +13,7 @@ import { paintSkinHead, showAccountSkin } from './avatar';
 import { icon, showDialog, showToast, usernameHistoryBtn, usernameInput } from './dom';
 import { closeUsernameHistory } from './player';
 import { loadSettings } from './settings';
-import { authMode, msAuthData, setAuthMode, setMsAuthData } from './session';
+import { authMode, externalAuthData, msAuthData, setAuthMode, setExternalAuthData, setMsAuthData } from './session';
 // __IMPORTS_END__
 
 interface AccountInfo {
@@ -29,6 +29,7 @@ interface SkinInfo {
 }
 
 const authMicrosoftBtn: HTMLElement | null = document.getElementById('auth-microsoft');
+const authExternalBtn: HTMLElement | null = document.getElementById('auth-external');
 const authOfflineBtn: HTMLElement | null = document.getElementById('auth-offline');
 const usernameGroup: HTMLElement | null = document.getElementById('username-input-group');
 const panel: HTMLElement | null = document.getElementById('auth-ms-panel');
@@ -52,7 +53,21 @@ const mcBindInput: HTMLInputElement | null = document.getElementById('auth-mc-bi
 const mcBindConfirmBtn: HTMLButtonElement | null = document.getElementById('auth-mc-bind-confirm') as HTMLButtonElement | null;
 const mcBindCancelBtn: HTMLButtonElement | null = document.getElementById('auth-mc-bind-cancel') as HTMLButtonElement | null;
 
+const externalPanel: HTMLElement | null = document.getElementById('auth-external-panel');
+const externalSignedOutState: HTMLElement | null = document.getElementById('auth-external-signed-out');
+const externalSignedInState: HTMLElement | null = document.getElementById('auth-external-signed-in');
+const externalWho: HTMLElement | null = document.getElementById('auth-external-who');
+const externalServerText: HTMLElement | null = document.getElementById('auth-external-server-text');
+const externalServerInput: HTMLInputElement | null = document.getElementById('auth-external-server') as HTMLInputElement | null;
+const externalUsernameInput: HTMLInputElement | null = document.getElementById('auth-external-username') as HTMLInputElement | null;
+const externalPasswordInput: HTMLInputElement | null = document.getElementById('auth-external-password') as HTMLInputElement | null;
+const externalLoginBtn: HTMLButtonElement | null = document.getElementById('auth-external-login') as HTMLButtonElement | null;
+const externalLoginLabel: HTMLElement | null = document.getElementById('auth-external-login-label');
+const externalErrorBox: HTMLElement | null = document.getElementById('auth-external-error');
+const externalLogoutBtn: HTMLElement | null = document.getElementById('auth-external-logout');
+
 let signingIn: boolean = false;
+let externalSigningIn: boolean = false;
 let switchingUuid: string | null = null;
 let accountListOpen: boolean = false;
 let mcBindRowOpen: boolean = false;
@@ -84,6 +99,18 @@ function setError(message: string): void {
   if (!errorBox) return;
   errorBox.textContent = message;
   errorBox.classList.toggle('hidden', !message);
+}
+
+function setExternalError(message: string): void {
+  if (!externalErrorBox) return;
+  externalErrorBox.textContent = message;
+  externalErrorBox.classList.toggle('hidden', !message);
+}
+
+function rememberAuthMode(mode: string): void {
+  try {
+    localStorage.setItem('gpcl:authMode', mode);
+  } catch {}
 }
 
 function applyHeadToRows(uuid: string, skin: SkinInfo): void {
@@ -157,41 +184,62 @@ function renderAccountItems(visible: boolean): void {
 }
 
 function render(): void {
-  const signedIn: boolean = Boolean(msAuthData);
   const microsoft: boolean = authMode === 'microsoft';
+  const external: boolean = authMode === 'external';
+  const signedIn: boolean = Boolean(msAuthData);
+  const externalSignedIn: boolean = Boolean(externalAuthData);
 
   authMicrosoftBtn?.classList.toggle('auth-tab-active', microsoft);
-  authOfflineBtn?.classList.toggle('auth-tab-active', !microsoft);
+  authExternalBtn?.classList.toggle('auth-tab-active', external);
+  authOfflineBtn?.classList.toggle('auth-tab-active', !microsoft && !external);
 
-  if (!microsoft) {
-    panel?.classList.add('hidden');
-    usernameGroup?.classList.remove('hidden');
-    if (usernameInput) usernameInput.disabled = false;
-    usernameHistoryBtn?.classList.remove('hidden');
+  panel?.classList.toggle('hidden', !microsoft);
+  externalPanel?.classList.toggle('hidden', !external);
+
+  if (microsoft) {
+    usernameGroup?.classList.toggle('hidden', !signedIn || signingIn);
+    if (usernameInput) {
+      usernameInput.disabled = signedIn;
+      if (signedIn && msAuthData) usernameInput.value = msAuthData.username;
+    }
+    usernameHistoryBtn?.classList.toggle('hidden', signedIn || signingIn);
+
+    signedOutState?.classList.toggle('hidden', signedIn || signingIn);
+    waitingState?.classList.toggle('hidden', !signingIn);
+    signedInState?.classList.toggle('hidden', !signedIn || signingIn);
+
+    const listVisible: boolean = !signingIn && (signedIn ? accountListOpen : accounts.length > 0);
+    accountList?.classList.toggle('hidden', !listVisible);
+    addAccountBtn?.classList.toggle('hidden', !signedIn);
+    skinRefreshBtn?.classList.toggle('hidden', !signedIn);
+    mcBindBtn?.classList.toggle('hidden', !signedIn || !caellabIntegration);
+    mcBindRow?.classList.toggle('hidden', !(listVisible && mcBindRowOpen));
+    mcBindGetcode?.classList.toggle('hidden', !(listVisible && mcBindRowOpen));
+    if (!listVisible) mcBindRowOpen = false;
+    renderAccountItems(listVisible);
     return;
   }
 
-  panel?.classList.remove('hidden');
-  usernameGroup?.classList.toggle('hidden', !signedIn || signingIn);
-  if (usernameInput) {
-    usernameInput.disabled = signedIn;
-    if (signedIn && msAuthData) usernameInput.value = msAuthData.username;
+  if (external) {
+    usernameGroup?.classList.toggle('hidden', !externalSignedIn || externalSigningIn);
+    if (usernameInput) {
+      usernameInput.disabled = externalSignedIn;
+      if (externalSignedIn && externalAuthData) usernameInput.value = externalAuthData.username;
+    }
+    usernameHistoryBtn?.classList.toggle('hidden', externalSignedIn || externalSigningIn);
+    externalSignedOutState?.classList.toggle('hidden', externalSignedIn);
+    externalSignedInState?.classList.toggle('hidden', !externalSignedIn || externalSigningIn);
+    if (externalLoginBtn) externalLoginBtn.disabled = externalSigningIn;
+    if (externalSignedIn && externalAuthData) {
+      if (externalWho) externalWho.textContent = t('ui.signed_in_as', { name: externalAuthData.username });
+      if (externalServerText) externalServerText.textContent = externalAuthData.apiRoot;
+    }
+    return;
   }
-  usernameHistoryBtn?.classList.toggle('hidden', signedIn || signingIn);
 
-  signedOutState?.classList.toggle('hidden', signedIn || signingIn);
-  waitingState?.classList.toggle('hidden', !signingIn);
-  signedInState?.classList.toggle('hidden', !signedIn || signingIn);
-
-  const listVisible: boolean = !signingIn && (signedIn ? accountListOpen : accounts.length > 0);
-  accountList?.classList.toggle('hidden', !listVisible);
-  addAccountBtn?.classList.toggle('hidden', !signedIn);
-  skinRefreshBtn?.classList.toggle('hidden', !signedIn);
-  mcBindBtn?.classList.toggle('hidden', !signedIn || !caellabIntegration);
-  mcBindRow?.classList.toggle('hidden', !(listVisible && mcBindRowOpen));
-  mcBindGetcode?.classList.toggle('hidden', !(listVisible && mcBindRowOpen));
-  if (!listVisible) mcBindRowOpen = false;
-  renderAccountItems(listVisible);
+  usernameGroup?.classList.remove('hidden');
+  if (usernameInput) usernameInput.disabled = false;
+  usernameHistoryBtn?.classList.remove('hidden');
 }
 
 async function loadAccountHead(account: AccountInfo): Promise<void> {
@@ -266,7 +314,7 @@ async function restoreOfflineName(): Promise<void> {
   if (!usernameInput) return;
   try {
     const name: string = await window.gpcl.getPlayerName();
-    if (authMode === 'offline' && !msAuthData) usernameInput.value = name || 'GPCL_Player';
+    if (authMode === 'offline') usernameInput.value = name || 'GPCL_Player';
   } catch {}
 }
 
@@ -429,21 +477,90 @@ function goOffline(): void {
     signingIn = false;
     cancelSignIn();
   }
-  const wasSignedIn: boolean = Boolean(msAuthData);
-  if (wasSignedIn) signOut(false);
+  const wasSignedIn: boolean = authMode === 'microsoft' && Boolean(msAuthData);
+  if (authMode === 'microsoft' && msAuthData) signOut(false);
   setAuthMode('offline');
+  rememberAuthMode('offline');
+  showAccountSkin(null);
   render();
   if (wasSignedIn) {
     showToast('ui.signed_out', t('ui.switched_to_offline_mode'), 'info');
-    void restoreOfflineName();
   }
+  void restoreOfflineName();
+}
+
+async function startExternalLogin(): Promise<void> {
+  if (externalSigningIn) return;
+  const apiRoot: string = (externalServerInput?.value || '').trim();
+  const loginName: string = (externalUsernameInput?.value || '').trim();
+  const password: string = externalPasswordInput?.value || '';
+  if (!apiRoot || !loginName || !password) {
+    setExternalError(t('ui.external_login_missing'));
+    return;
+  }
+  externalSigningIn = true;
+  setExternalError('');
+  if (externalLoginLabel) {
+    externalLoginLabel.removeAttribute('data-i18n');
+    externalLoginLabel.textContent = t('ui.external_saving');
+  }
+  render();
+  try {
+    const result: any = await window.gpcl.startExternalAuth({ apiRoot, username: loginName, password });
+    if (result?.status === 'success' && result.account) {
+      setExternalAuthData({
+        apiRoot: String(result.account.apiRoot || apiRoot),
+        uuid: String(result.account.uuid || ''),
+        username: String(result.account.username || ''),
+        accessToken: String(result.account.accessToken || '')
+      });
+      setExternalError('');
+      if (externalPasswordInput) externalPasswordInput.value = '';
+      showToast('ui.signed_in', t('ui.signed_in_as', { name: result.account.username }), 'success');
+    } else {
+      const message: string = String(result?.message || t('ui.sign_in_failed'));
+      setExternalError(message);
+      showToast('ui.sign_in_failed', message, 'error');
+    }
+  } catch (e: any) {
+    setExternalError(e?.message || t('ui.sign_in_failed'));
+  } finally {
+    externalSigningIn = false;
+    if (externalLoginLabel) externalLoginLabel.textContent = t('ui.external_login');
+    render();
+  }
+}
+
+async function logoutExternal(): Promise<void> {
+  setExternalAuthData(null);
+  setExternalError('');
+  try {
+    if (window.gpcl.logoutExternalAuth) await window.gpcl.logoutExternalAuth();
+  } catch {}
+  showAccountSkin(null);
+  render();
+  showToast('ui.signed_out', '', 'info');
+  void restoreOfflineName();
 }
 
 if (authMicrosoftBtn) {
   authMicrosoftBtn.addEventListener('click', () => {
     if (authMode === 'microsoft') return;
     setAuthMode('microsoft');
+    rememberAuthMode('microsoft');
     setError('');
+    render();
+    if (msAuthData) void applyCurrentSkin(false);
+  });
+}
+
+if (authExternalBtn) {
+  authExternalBtn.addEventListener('click', () => {
+    if (authMode === 'external') return;
+    setAuthMode('external');
+    rememberAuthMode('external');
+    setExternalError('');
+    showAccountSkin(null);
     render();
   });
 }
@@ -453,6 +570,16 @@ if (authOfflineBtn) {
 }
 
 loginBtn?.addEventListener('click', () => void startSignIn());
+externalLoginBtn?.addEventListener('click', () => void startExternalLogin());
+externalLogoutBtn?.addEventListener('click', () => void logoutExternal());
+for (const input of [externalServerInput, externalUsernameInput, externalPasswordInput]) {
+  input?.addEventListener('keydown', (event: KeyboardEvent): void => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      void startExternalLogin();
+    }
+  });
+}
 cancelBtn?.addEventListener('click', cancelSignIn);
 reopenBtn?.addEventListener('click', () => {
   if (window.gpcl && window.gpcl.openMicrosoftAuthBrowser) void window.gpcl.openMicrosoftAuthBrowser();
@@ -537,5 +664,36 @@ if (window.gpcl && window.gpcl.onMicrosoftAuthResult) {
     const stored: any = await window.gpcl.getMicrosoftAuth();
     if (stored && stored.status === 'success') applyAccount(stored, false);
   } catch {}
+  try {
+    const storedExternal: any = await window.gpcl.getExternalAuth();
+    if (storedExternal && storedExternal.status === 'success' && storedExternal.account) {
+      const account: any = storedExternal.account;
+      if (account.apiRoot && account.uuid && account.username && account.accessToken) {
+        setExternalAuthData({
+          apiRoot: String(account.apiRoot),
+          uuid: String(account.uuid),
+          username: String(account.username),
+          accessToken: String(account.accessToken)
+        });
+      }
+    }
+  } catch {}
+
+  let preferred: string = '';
+  try { preferred = localStorage.getItem('gpcl:authMode') || ''; } catch {}
+  if (preferred === 'external' && externalAuthData) setAuthMode('external');
+  else if (preferred === 'microsoft' && msAuthData) setAuthMode('microsoft');
+  else if (preferred === 'offline') setAuthMode('offline');
+  else if (!msAuthData && externalAuthData) setAuthMode('external');
+  else if (msAuthData) setAuthMode('microsoft');
+  else setAuthMode('offline');
+
+  render();
+  if (authMode === 'external') {
+    showAccountSkin(null);
+  } else if (authMode === 'offline') {
+    showAccountSkin(null);
+    void restoreOfflineName();
+  }
   void loadAccounts();
 })();

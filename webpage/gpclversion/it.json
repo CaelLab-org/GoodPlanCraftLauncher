@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.10.2",
-  "updated": "2026-12-05",
+  "latest": "1.11.0",
+  "updated": "2026-12-16",
   "versions": [
+    {
+      "version": "1.11.0",
+      "anchor": "v1-11-0",
+      "date": "2026-12-16",
+      "title": "Accesso esterno e gestione dei mod installati",
+      "log": [
+        "Aggiunto l’accesso esterno (Authlib-Injector / Yggdrasil): nella pagina di accesso scegli «Esterno», inserisci l’indirizzo del server di autenticazione e il tuo account; il token viene rinnovato automaticamente prima dell’avvio.",
+        "Le credenziali dell’account esterno restano sul tuo computer; vengono cifrate se il sistema lo supporta, altrimenti la password non viene scritta sul disco.",
+        "Aggiunta «Gestione mod» nelle impostazioni della versione: visualizza, abilita, disabilita, elimina i mod installati o installane uno da un file locale.",
+        "I mod installati possono essere controllati per aggiornamenti e aggiornati singolarmente o tutti insieme, mantenendo lo stato di disattivazione.",
+        "Prima di installare un mod viene mostrato un avviso se la versione ha già un mod con lo stesso nome e viene chiesta conferma prima di sostituirlo.",
+        "Aggiunto «Verifica e ripara» i file di gioco: controlla client, librerie, risorse e natives estratti in base al manifest e riscarica solo i file mancanti o danneggiati.",
+        "L’animazione di avvio segue le fasi reali e mostra il progresso effettivo del download di Java, invece di una barra di progresso casuale.",
+        "La schermata iniziale non attende più 2 secondi fissi; apre la finestra principale appena tutto è pronto, con una scheda centrata più semplice."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-Setup.exe",
+        "file": "GPCL-1.11.0-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-linux-x64.tar.gz",
+      "linuxSha256": "44096351900a52365ad020b4846d14af5cf22c92faad3cb55b76b1f37fb21238",
+      "linuxSize": "100.9 MB"
+    },
     {
       "version": "1.10.2",
       "anchor": "v1-10-2",

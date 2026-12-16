@@ -19,6 +19,7 @@ import { spawn, spawnSync } from 'child_process';
 import { APP_VERSION, DEFAULT_SETTINGS, GAME_DIR, computeAutoMemoryMB, getVersionGameDir, loadSettings, writeLog } from './config';
 import { CrashRecord, buildErrorReport, analyzeCrash, listCrashArtifacts } from './crash-report';
 import { generateLaunchDisplayName } from './download';
+import { ensureAuthlibInjector, getAuthlibMetadataBase64 } from './external-auth';
 import { t } from './i18n';
 import { downloadAndInstallJava, ensureJavaRuntime, findJavaExecutableInDir, findSystemJava, getJavaVersionFromVersionData } from './java';
 import { CLASSPATH_SEPARATOR, IS_WINDOWS, JAVA_BIN_NAME, JAVA_UI_BIN_NAME, matchesLibraryRules as checkLibraryRules, nativesClassifier } from './platform';
@@ -920,12 +921,18 @@ export function applyGameLanguage(gameDir: string, langCode: string): void {
 }
 
 
+function sendLaunchStage(stage: string, extra?: Record<string, any>): void {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.webContents.send(CHANNELS.launchStage, { stage, ...extra });
+}
+
 ipcMain.handle(CHANNELS.launchMinecraft, async (_, opt: any) => {
   try {
     
     launchCancelFlag = false;
+    sendLaunchStage('prepare');
     
-    const { versionId, username, gameDir: rawGameDir, windowMode } = opt;
+    const { versionId, username, gameDir: rawGameDir, windowMode, authlibApiRoot } = opt;
     
     const rootDir: string = rawGameDir ? path.resolve(rawGameDir) : GAME_DIR;
     const gameDir: string = getVersionGameDir(versionId, rootDir);
@@ -1030,6 +1037,8 @@ ipcMain.handle(CHANNELS.launchMinecraft, async (_, opt: any) => {
       return { success: false, error: 'Launch cancelled', cancelled: true };
     }
 
+    sendLaunchStage('java');
+
     let java: string | null = null;
     let javaVersionToUse: string = javaVersion;
 
@@ -1085,6 +1094,7 @@ ipcMain.handle(CHANNELS.launchMinecraft, async (_, opt: any) => {
         });
       }
 
+      sendLaunchStage('java-download', { javaVersion: javaVersionToUse });
       const installResult: any = await downloadAndInstallJava(javaVersionToUse);
 
       if (launchCancelFlag) {
@@ -1121,9 +1131,20 @@ ipcMain.handle(CHANNELS.launchMinecraft, async (_, opt: any) => {
       : undefined;
     // 正版启动前向 CaelLabMinecraft 报备一次：进服时 3 分钟内免密钥直接放行（报备用的是已验证的令牌）
     // 只在设置里开了 CaelLabMinecraft 集成才发，默认完全不和它通信
-    if (authInfo?.userType === 'msa' && authInfo.accessToken && settings.game?.caellabIntegration === true) {
+    if (!authlibApiRoot && authInfo?.userType === 'msa' && authInfo.accessToken && settings.game?.caellabIntegration === true) {
       reportPremiumEntry(authInfo.accessToken);
     }
+
+    let authlibInjectorJar: string = '';
+    let authlibPrefetched: string = '';
+    if (authlibApiRoot) {
+      sendLaunchStage('external');
+      authlibInjectorJar = await ensureAuthlibInjector();
+      authlibPrefetched = await getAuthlibMetadataBase64(String(authlibApiRoot));
+      writeLog(`[外置登录] 启动时使用验证服务器: ${authlibApiRoot}`);
+    }
+
+    sendLaunchStage('args');
     const { jvmArgs, gameArgs, mainClass } = buildLaunchArgs(vd, rootDir, gameDir, versionId, username, actualWindowMode, memoryMB, serverIp, authInfo, {
       jvmArgsRaw: settings.game?.jvmArgs,
       gcPreset: settings.game?.gcPreset,
@@ -1131,6 +1152,13 @@ ipcMain.handle(CHANNELS.launchMinecraft, async (_, opt: any) => {
       windowWidth: settings.game?.windowWidth,
       windowHeight: settings.game?.windowHeight
     });
+    if (authlibApiRoot && authlibInjectorJar) {
+      if (process.platform === 'win32') jvmArgs.push('-Djavax.net.ssl.trustStoreType=WINDOWS-ROOT');
+      jvmArgs.push(`-javaagent:${authlibInjectorJar}=${authlibApiRoot}`);
+      jvmArgs.push('-Dauthlibinjector.side=client');
+      if (authlibPrefetched) jvmArgs.push(`-Dauthlibinjector.yggdrasil.prefetched=${authlibPrefetched}`);
+      writeLog('[外置登录] 已注入 authlib-injector');
+    }
     const args: string[] = [...jvmArgs, mainClass, ...gameArgs];
 
     gameTitleTemplate = settings.game && typeof settings.game.windowTitle === 'string'
@@ -1171,6 +1199,8 @@ ipcMain.handle(CHANNELS.launchMinecraft, async (_, opt: any) => {
         writeLog(`[游戏语言] 语言代码无效，跳过: ${langCode}`);
       }
     }
+
+    sendLaunchStage('spawn');
 
     let proc: any;
     for (let i: number = 0; i < 3; i++) {
@@ -1330,6 +1360,7 @@ ipcMain.handle(CHANNELS.launchMinecraft, async (_, opt: any) => {
       return { success: false, error: 'Launch cancelled', cancelled: true };
     }
 
+    sendLaunchStage('window');
     await detectGameWindow(proc.pid);
 
     if (launchCancelFlag) {
@@ -1342,6 +1373,7 @@ ipcMain.handle(CHANNELS.launchMinecraft, async (_, opt: any) => {
       writeLog('[启动] 已最小化启动器');
     }
 
+    sendLaunchStage('ready');
     return { success: true, pid: proc.pid };
   } catch (e: any) {
     writeLog(`启动游戏异常：${e.message}`);

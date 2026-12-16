@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.10.2",
-  "updated": "2026-12-05",
+  "latest": "1.11.0",
+  "updated": "2026-12-16",
   "versions": [
+    {
+      "version": "1.11.0",
+      "anchor": "v1-11-0",
+      "date": "2026-12-16",
+      "title": "Đăng nhập bên ngoài và quản lý mod đã cài đặt",
+      "log": [
+        "Đã thêm đăng nhập bên ngoài (Authlib-Injector / Yggdrasil): ở trang đăng nhập chọn «Bên ngoài», nhập địa chỉ máy chủ xác thực và tài khoản; token được làm mới tự động trước khi khởi chạy.",
+        "Thông tin tài khoản bên ngoài được lưu trên máy của bạn; sẽ được mã hóa khi hệ thống hỗ trợ, nếu không thì mật khẩu không được ghi xuống đĩa.",
+        "Đã thêm «Quản lý mod» trong cài đặt phiên bản: xem, bật, tắt, xóa mod đã cài hoặc cài từ tệp cục bộ.",
+        "Mod đã cài có thể kiểm tra cập nhật và cập nhật từng cái hoặc tất cả cùng lúc, vẫn giữ trạng thái đã tắt.",
+        "Trước khi cài mod, sẽ cảnh báo nếu phiên bản này đã có mod cùng tên và hỏi xác nhận trước khi thay thế.",
+        "Đã thêm «Kiểm tra và sửa chữa» tệp trò chơi: đối chiếu client, thư viện, tài nguyên và natives đã giải nén theo manifest của phiên bản, chỉ tải lại tệp thiếu hoặc hỏng.",
+        "Hoạt ảnh khởi chạy giờ theo các giai đoạn thực tế và hiển thị tiến độ tải Java thật, thay cho thanh tiến trình ngẫu nhiên.",
+        "Màn hình khởi động không còn chờ cố định 2 giây; mở cửa sổ chính ngay khi sẵn sàng, với thiết kế thẻ căn giữa gọn hơn."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-Setup.exe",
+        "file": "GPCL-1.11.0-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-linux-x64.tar.gz",
+      "linuxSha256": "44096351900a52365ad020b4846d14af5cf22c92faad3cb55b76b1f37fb21238",
+      "linuxSize": "100.9 MB"
+    },
     {
       "version": "1.10.2",
       "anchor": "v1-10-2",

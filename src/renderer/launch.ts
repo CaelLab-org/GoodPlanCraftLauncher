@@ -14,13 +14,52 @@ import { gameMonitor, gameMonitorMemory, gameMonitorPid, icon, launchBtn, setSta
 import { crashReported, gameRunning, handleGameLog, hideGameMonitor, lastGameStatusAt, monitorStartedAt, refreshGameMonitor, setCrashReported, setLastGameStatusAt, setMonitorStartedAt, setMonitorState, setMonitorVersion, showCrashDialog, showGameMonitor } from './monitor';
 import { showPage } from './nav';
 import { playerHistory, setPlayerHistory } from './player';
-import { authMode, initGameDir, msAuthData, setMsAuthData } from './session';
+import { authMode, externalAuthData, initGameDir, msAuthData, setExternalAuthData, setMsAuthData } from './session';
 import { getMaxConcurrentFromSettings, loadSettings } from './settings';
 import { getLoaderDisplayName, hideVersionDetail, isVersionInstalled, loadVersions, modLoaderState, recordVersionDownload, recordVersionLaunch, renderVersionSelectList, selectedVersionId, selectedVersionRoot } from './versions';
 // __IMPORTS_END__
 
 let launchInProgress: boolean = false;
 let launchCancelRequested: boolean = false;
+
+let launchAnimationVisible: boolean = false;
+let launchProgressPercent: number = 0;
+let launchStageName: string = '';
+let launchHideTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * 启动动画的阶段权重。只在主进程 / 渲染层真正到达某个阶段时才前进，
+ * 不再用定时器加随机数伪造进度；Java 下载那一段另外接真实的字节百分比。
+ */
+const LAUNCH_STAGE_STEPS: Record<string, { percent: number; labelKey: string }> = {
+  auth: { percent: 5, labelKey: 'ui.auth_checking' },
+  'external-auth': { percent: 12, labelKey: 'ui.external_checking_session' },
+  prepare: { percent: 15, labelKey: 'ui.checking_game_files' },
+  java: { percent: 30, labelKey: 'ui.preparing_the_java_runtime' },
+  'java-download': { percent: 30, labelKey: 'ui.downloading_java_version' },
+  external: { percent: 55, labelKey: 'ui.preparing_the_external_login' },
+  args: { percent: 60, labelKey: 'ui.preparing_files' },
+  spawn: { percent: 78, labelKey: 'ui.launching_game' },
+  window: { percent: 92, labelKey: 'ui.starting_the_game_window' },
+  ready: { percent: 100, labelKey: 'ui.game_launched' }
+};
+
+function setLaunchStatusText(text: string): void {
+  const statusText: HTMLElement | null = document.getElementById('launch-status-text');
+  if (!statusText) return;
+  statusText.removeAttribute('data-i18n');
+  statusText.textContent = text;
+}
+
+function applyLaunchProgress(percent: number): void {
+  const clamped: number = Math.max(0, Math.min(100, percent));
+  const overlay: HTMLElement | null = document.getElementById('launch-animation-overlay');
+  if (overlay) overlay.style.setProperty('--launch-progress', String(clamped));
+  const fill: HTMLElement | null = document.getElementById('launch-progress-fill');
+  if (fill) fill.style.width = `${clamped}%`;
+  const percentEl: HTMLElement | null = document.getElementById('launch-percent');
+  if (percentEl) percentEl.textContent = `${Math.round(clamped)}%`;
+}
 
 /** 取消按钮在登录校验（网络）期间也要生效 —— 那时还没调到主进程的 launch */
 export function requestLaunchCancel(): void {
@@ -46,9 +85,18 @@ export async function launchGame(): Promise<void> {
     showToast('ui.microsoft_sign_in', t('ui.sign_in_required'), 'warning');
     return;
   }
+  if (authMode === 'external' && !externalAuthData) {
+    showToast('ui.external_sign_in_required', '', 'warning');
+    return;
+  }
 
   setStatus('[动画] launchGame 函数被调用了');
-  const username: string = (usernameInput?.value || '').trim() || 'GPCL_Player';
+  const authUsername: string = authMode === 'microsoft' && msAuthData
+    ? msAuthData.username
+    : authMode === 'external' && externalAuthData
+      ? externalAuthData.username
+      : '';
+  let username: string = authUsername || (usernameInput?.value || '').trim() || 'GPCL_Player';
 
   const versionId: string | null = selectedVersionId;
 
@@ -67,7 +115,7 @@ export async function launchGame(): Promise<void> {
   try {
     // 正版登录的 accessToken 会过期；启动前校验一次，过期就先用 refresh_token 续上，
     // 续不上才让玩家重新登录。否则进服务器会被 sessionserver 403 挡回来。
-    if (msAuthData && window.gpcl.validateMicrosoftAuth) {
+    if (authMode === 'microsoft' && msAuthData && window.gpcl.validateMicrosoftAuth) {
       setStatus(t('ui.auth_checking'));
       try {
         const auth: any = await window.gpcl.validateMicrosoftAuth();
@@ -89,6 +137,29 @@ export async function launchGame(): Promise<void> {
         }
       } catch {}
     }
+
+    if (authMode === 'external' && externalAuthData && window.gpcl.refreshExternalAuth) {
+      setLaunchStage('external-auth');
+      try {
+        const auth: any = await window.gpcl.refreshExternalAuth();
+        if (auth?.status === 'success' && auth.account) {
+          setExternalAuthData({
+            apiRoot: auth.account.apiRoot || externalAuthData.apiRoot,
+            uuid: auth.account.uuid || externalAuthData.uuid,
+            username: auth.account.username || externalAuthData.username,
+            accessToken: auth.account.accessToken || externalAuthData.accessToken
+          });
+          if (auth.account.username) username = String(auth.account.username);
+        } else if (auth?.status === 'error' && auth.code === 'relogin_required') {
+          setStatus(t('ui.external_token_expired'), 'error');
+          showToast('ui.signed_out', auth.message || t('ui.external_token_expired'), 'error', 'external-expired');
+          hideLaunchAnimation();
+          return;
+        }
+      } catch {}
+    }
+
+    setLaunchStage('prepare');
 
     if (launchCancelRequested) {
       hideLaunchAnimation();
@@ -117,14 +188,17 @@ export async function launchGame(): Promise<void> {
 
     setupGameWindowListener();
     
+    const activeMs = authMode === 'microsoft' ? msAuthData : null;
+    const activeExternal = authMode === 'external' ? externalAuthData : null;
     const result = await window.gpcl.launch({
       versionId,
-      username: msAuthData ? msAuthData.username : username,
+      username: activeMs ? activeMs.username : activeExternal ? activeExternal.username : username,
       gameDir,
       windowMode,
-      authUuid: msAuthData?.uuid,
-      authAccessToken: msAuthData?.accessToken,
-      authUserType: msAuthData ? 'msa' : undefined
+      authUuid: activeMs?.uuid || activeExternal?.uuid,
+      authAccessToken: activeMs?.accessToken || activeExternal?.accessToken,
+      authUserType: activeMs || activeExternal ? 'msa' : undefined,
+      authlibApiRoot: activeExternal?.apiRoot
     });
 
     if (result.success) {
@@ -163,24 +237,29 @@ export async function launchGame(): Promise<void> {
 export async function showLaunchAnimation(versionId: string): Promise<void> {
   try {
     const overlay: HTMLElement | null = document.getElementById('launch-animation-overlay');
-    const statusText: HTMLElement | null = document.getElementById('launch-status-text');
     const versionInfo: HTMLElement | null = document.getElementById('launch-version-info');
-    const progressFill: HTMLElement | null = document.getElementById('launch-progress-fill');
-    
-    if (overlay) {
-      overlay.classList.remove('hidden', 'fade-out', 'launch-success');
-      overlay.style.display = 'flex';
-      void overlay.offsetHeight;
-      overlay.classList.add('show');
-      setStatus('[动画] 启动动画层已显示');
-    } else {
+    if (!overlay) {
       setStatus('[动画] 未找到启动动画层元素', 'error');
       return;
     }
-    
-    if (statusText) {
-      statusText.textContent = '正在启动游戏...';
+
+    if (launchHideTimer) {
+      clearTimeout(launchHideTimer);
+      launchHideTimer = null;
     }
+
+    overlay.classList.remove('hidden', 'fade-out', 'launch-success');
+    overlay.style.display = 'flex';
+    void overlay.offsetHeight;
+    overlay.classList.add('show');
+    launchAnimationVisible = true;
+    launchProgressPercent = 0;
+    launchStageName = '';
+    applyLaunchProgress(0);
+    setLaunchStage('auth');
+    setStatus('[动画] 启动动画层已显示');
+
+    if (versionInfo) versionInfo.textContent = t('ui.launching_name', { name: versionId });
 
     let displayName: string = versionId;
     if (window.gpcl && typeof window.gpcl.getLaunchDisplayName === 'function') {
@@ -195,11 +274,6 @@ export async function showLaunchAnimation(versionId: string): Promise<void> {
       versionInfo.textContent = t('ui.launching_name', { name: displayName });
     }
     
-    if (progressFill) {
-      progressFill.style.width = '0%';
-    }
-    
-    simulateLaunchProgress();
     showRandomTip();
   } catch (err: any) {
     setStatus('[动画] 显示启动动画失败: ' + err.message, 'error');
@@ -299,37 +373,31 @@ export function showRandomTip(): void {
 }
 
 
-export function simulateLaunchProgress(): void {
-  const progressFill: HTMLElement | null = document.getElementById('launch-progress-fill');
-  const statusText: HTMLElement | null = document.getElementById('launch-status-text');
-  
-  let progress: number = 0;
-  const statusMessages: string[] = [
-    '正在检查游戏文件...',
-    '正在准备Java运行时...',
-    '正在初始化游戏环境...',
-    '正在启动游戏窗口...'
-  ];
-  
-  const interval: ReturnType<typeof setInterval> = setInterval(() => {
-    
-    progress += Math.random() * 15 + 5;
-    
-    if (progress >= 90) {
-      progress = 90;
-    }
-    
-    if (progressFill) {
-      progressFill.style.width = `${progress}%`;
-    }
+function setLaunchStage(stage: string, data?: any): void {
+  if (!launchAnimationVisible) return;
+  const step: { percent: number; labelKey: string } | undefined = LAUNCH_STAGE_STEPS[stage];
+  if (!step) return;
+  launchStageName = stage;
+  if (stage === 'java-download') {
+    setLaunchStatusText(data?.javaVersion
+      ? t('ui.downloading_java_version', { version: String(data.javaVersion) })
+      : t('ui.preparing_the_java_runtime'));
+  } else {
+    setLaunchStatusText(t(step.labelKey));
+  }
+  launchProgressPercent = Math.max(launchProgressPercent, step.percent);
+  applyLaunchProgress(launchProgressPercent);
+}
 
-    const messageIndex: number = Math.floor(progress / 25);
-    if (statusText && messageIndex < statusMessages.length) {
-      statusText.textContent = statusMessages[messageIndex];
-    }
-  }, 200);
-
-  window.launchProgressInterval = interval;
+function handleLaunchDownloadProgress(data: any): void {
+  if (!launchAnimationVisible || launchStageName !== 'java-download') return;
+  const raw: number = Number(data?.percent);
+  if (!Number.isFinite(raw)) return;
+  const percent: number = 30 + Math.max(0, Math.min(100, raw)) * 0.25;
+  if (percent > launchProgressPercent) {
+    launchProgressPercent = Math.round(percent * 10) / 10;
+    applyLaunchProgress(launchProgressPercent);
+  }
 }
 
 
@@ -396,45 +464,13 @@ export function waitForGameWindow(): Promise<void> {
 export function showLaunchSuccess(): void {
   try {
     const overlay: HTMLElement | null = document.getElementById('launch-animation-overlay');
-    const pickaxe: HTMLElement | null = document.getElementById('pickaxe');
-    const block: HTMLElement | null = document.getElementById('block');
-    
     if (overlay) {
       overlay.classList.add('launch-success');
       setStatus('[动画] 显示成功动画');
     }
-    
-    if (block) {
-      block.classList.add('breaking');
-    }
-
-    createParticles();
+    setLaunchStage('ready');
   } catch (err: any) {
     setStatus('[动画] 显示成功动画失败: ' + err.message, 'error');
-  }
-}
-
-
-export function createParticles(): void {
-  const particlesContainer: HTMLElement | null = document.getElementById('particles');
-  if (!particlesContainer) return;
-
-  particlesContainer.innerHTML = '';
-
-  for (let i = 0; i < 12; i++) {
-    const particle: HTMLDivElement = document.createElement('div');
-    particle.className = 'particle';
-
-    const angle: number = (Math.PI * 2 * i) / 12;
-    const distance: number = 50 + Math.random() * 50;
-    particle.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
-    particle.style.setProperty('--dy', `${Math.sin(angle) * distance}px`);
-
-    particle.style.width = `${4 + Math.random() * 8}px`;
-    particle.style.height = particle.style.width;
-    particle.style.animationDelay = `${Math.random() * 0.2}s`;
-    
-    particlesContainer.appendChild(particle);
   }
 }
 
@@ -442,22 +478,20 @@ export function createParticles(): void {
 export function hideLaunchAnimation(): void {
   try {
     const overlay: HTMLElement | null = document.getElementById('launch-animation-overlay');
-    
+    launchAnimationVisible = false;
+    launchStageName = '';
+
     if (overlay) {
       overlay.classList.remove('show');
       overlay.classList.add('fade-out');
-      
-      setTimeout(() => {
+      if (launchHideTimer) clearTimeout(launchHideTimer);
+      launchHideTimer = setTimeout(() => {
         overlay.style.display = 'none';
         overlay.classList.remove('fade-out', 'launch-success');
         overlay.classList.add('hidden');
+        launchHideTimer = null;
         setStatus('[动画] 启动动画层已隐藏');
-      }, 400);
-    }
-
-    if (window.launchProgressInterval) {
-      clearInterval(window.launchProgressInterval);
-      window.launchProgressInterval = null;
+      }, 300);
     }
   } catch (err: any) {
     setStatus('[动画] 隐藏启动动画失败: ' + err.message, 'error');
@@ -970,6 +1004,7 @@ function registerDownloadListeners(): void {
   if (!window.gpcl) return;
 
   window.gpcl.onDownloadProgress((data: any): void => {
+    handleLaunchDownloadProgress(data);
     const task: DownloadTask | null = activeDownloadTask;
     if (!task || task.modInstall) return;
 
@@ -988,6 +1023,11 @@ function registerDownloadListeners(): void {
 
   if (window.gpcl.onInstallStage) {
     window.gpcl.onInstallStage((data: any): void => {
+      if (launchAnimationVisible && launchStageName === 'java-download' && data?.message) {
+        launchProgressPercent = Math.max(launchProgressPercent, 55);
+        applyLaunchProgress(launchProgressPercent);
+        setLaunchStatusText(String(data.message));
+      }
       if (!activeDownloadTask || activeDownloadTask.modInstall || !data?.message) return;
       activeDownloadTask.message = data.message;
       updateTaskRow(activeDownloadTask);
@@ -1086,6 +1126,9 @@ export function registerGameEventListeners(): void {
   if (window.gpcl.onGameCrashed) window.gpcl.onGameCrashed(handleGameCrashed);
   if (window.gpcl.onGameStatus) window.gpcl.onGameStatus(handleGameStatus);
   if (window.gpcl.onGameError) window.gpcl.onGameError(handleGameError);
+  if (window.gpcl.onLaunchStage) window.gpcl.onLaunchStage((data: any): void => {
+    setLaunchStage(String(data?.stage || ''), data);
+  });
 }
 
 

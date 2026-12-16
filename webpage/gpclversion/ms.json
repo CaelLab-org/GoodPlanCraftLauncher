@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.10.2",
-  "updated": "2026-12-05",
+  "latest": "1.11.0",
+  "updated": "2026-12-16",
   "versions": [
+    {
+      "version": "1.11.0",
+      "anchor": "v1-11-0",
+      "date": "2026-12-16",
+      "title": "Log masuk luaran dan pengurusan mod dipasang",
+      "log": [
+        "Log masuk luaran ditambah (Authlib-Injector / Yggdrasil): di halaman log masuk pilih «Luaran», isikan alamat pelayan pengesahan dan akaun anda; token disegarkan secara automatik sebelum pelancaran.",
+        "Pelayar akaun luaran disimpan pada peranti anda; disulitkan jika sistem menyokong, dan jika tidak, kata laluan tidak ditulis ke cakera.",
+        "Ditambah «Pengurusan mod» dalam tetapan versi: lihat, aktifkan, nyahaktifkan, padam mod dipasang atau pasang daripada fail tempatan.",
+        "Mod dipasang boleh menyemak kemas kini dan dikemas kini satu demi satu atau semua sekali gus, sambil mengekalkan status dinyahaktifkan.",
+        "Sebelum memasang mod, amaran dipaparkan jika versi ini sudah mempunyai mod dengan nama yang sama, dan pengesahan diminta sebelum menggantikannya.",
+        "Ditambah «Sahkan dan baiki» fail permainan: menyemak klien, pustaka, aset dan natives yang diekstrak berdasarkan manifes versi, dan hanya memuat turun semula fail yang hilang atau rosak.",
+        "Animasi pelancaran kini mengikut peringkat sebenar dan memaparkan kemajuan muat turun Java sebenar, bukan bar kemajuan rawak.",
+        "Skrin permulaan tidak lagi menunggu 2 saat tetap; tetingkap utama dibuka sebaik sahaja semuanya sedia, dengan reka bentuk kad berpusat yang lebih ringkas."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-Setup.exe",
+        "file": "GPCL-1.11.0-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-linux-x64.tar.gz",
+      "linuxSha256": "44096351900a52365ad020b4846d14af5cf22c92faad3cb55b76b1f37fb21238",
+      "linuxSize": "100.9 MB"
+    },
     {
       "version": "1.10.2",
       "anchor": "v1-10-2",

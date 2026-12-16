@@ -10,7 +10,6 @@
 declare global {
   interface Window {
     Chart?: any;
-    launchProgressInterval?: ReturnType<typeof setInterval> | null;
   }
 }
 
@@ -22,8 +21,9 @@ declare global {
 import { applyI18n, docsUrl, observeI18n, registerDictionary, setLocale, setSystemLocale, t } from '../i18n';
 import { cancelDownloadBtn, detailDownloadBtn, downloadPanel, getCustomSelectValue, initCustomSelect, launchBtn, menuLaunch, setCustomSelectOptions, setCustomSelectValue, setStatus, showDialog, showToast, usernameInput } from './dom';
 import { bindJavaInstallButtons, initJavaVersionStatus, saveJavaMirrorSettings, updateJavaInstallStatus } from './java-panel';
-import { initBootSplash } from './boot-splash';
+import { finishBootSplash, initBootSplash } from './boot-splash';
 import { hasQueuedDownloads, hideLaunchAnimation, launchGame, launchTipFrequency, requestLaunchCancel, setLaunchTipFrequency } from './launch';
+import { openModManager } from './mod-manager';
 import { initLanguagePicker } from './language';
 import { refreshGameMonitor } from './monitor';
 import { currentPage, showPage, switchSettingsTab } from './nav';
@@ -118,6 +118,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
     await renderVersionSelectList();
   } finally {
     if (launchBtn) (launchBtn as HTMLButtonElement).disabled = false;
+    finishBootSplash();
   }
   void loadRemoteVersions();
 
@@ -775,8 +776,10 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
       if (infoResult?.success) currentVersionInfo = infoResult.info;
     } catch {}
     const modFolderItem: HTMLElement | null = document.getElementById('version-mod-folder-item');
+    const manageModsItem: HTMLElement | null = document.getElementById('version-manage-mods-item');
     const shaderFolderItem: HTMLElement | null = document.getElementById('version-shader-folder-item');
     modFolderItem?.classList.toggle('hidden', !currentVersionInfo?.hasModLoader);
+    manageModsItem?.classList.toggle('hidden', !currentVersionInfo?.hasModLoader);
     shaderFolderItem?.classList.toggle('hidden', !currentVersionInfo?.hasOptiFine);
   }
 
@@ -900,8 +903,40 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
   const versionOpenModsBtn: HTMLElement | null = document.getElementById('version-open-mods-btn');
   if (versionOpenModsBtn) versionOpenModsBtn.addEventListener('click', () => void openVersionFolder('mods'));
 
+  const versionManageModsBtn: HTMLElement | null = document.getElementById('version-manage-mods-btn');
+  if (versionManageModsBtn) versionManageModsBtn.addEventListener('click', () => {
+    if (currentVersionForSettings) void openModManager(currentVersionForSettings, currentVersionRoot || undefined);
+  });
+
   const versionOpenShadersBtn: HTMLElement | null = document.getElementById('version-open-shaders-btn');
   if (versionOpenShadersBtn) versionOpenShadersBtn.addEventListener('click', () => void openVersionFolder('shaders'));
+
+  const versionVerifyFilesBtn: HTMLButtonElement | null = document.getElementById('version-verify-files-btn') as HTMLButtonElement | null;
+  if (versionVerifyFilesBtn) {
+    versionVerifyFilesBtn.addEventListener('click', async (): Promise<void> => {
+      const versionId: string | null = currentVersionForSettings;
+      if (!versionId) return;
+      versionVerifyFilesBtn.removeAttribute('data-i18n');
+      versionVerifyFilesBtn.disabled = true;
+      versionVerifyFilesBtn.textContent = t('ui.checking_game_files');
+      try {
+        const result: any = await window.gpcl.repairVersionFiles(versionId, currentVersionRoot || undefined);
+        if (result?.success) {
+          const message: string = result.repaired > 0
+            ? t('ui.repaired_files_count', { count: result.repaired })
+            : t('ui.game_files_are_intact');
+          showToast('ui.verify_game_files', message, 'success', 'verify-game-files');
+        } else {
+          showToast('ui.verify_game_files', result?.error || t('ui.failed'), 'error', 'verify-game-files');
+        }
+      } catch (error: any) {
+        showToast('ui.verify_game_files', error?.message || t('ui.failed'), 'error', 'verify-game-files');
+      } finally {
+        versionVerifyFilesBtn.disabled = false;
+        versionVerifyFilesBtn.textContent = t('ui.verify_and_repair');
+      }
+    });
+  }
 
   initCustomSelect('version-memory', () => {
     saveCurrentVersionSettings();

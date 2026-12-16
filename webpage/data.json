@@ -2,6 +2,26 @@
     "Launcher": [
         {
             "name": "version",
+            "key": "1.11.0"
+        },
+        {
+            "name": "versiontitle",
+            "key": "外置登录与已装模组管理"
+        },
+        {
+            "name": "versiontitle_en",
+            "key": "External sign-in and installed mod management"
+        },
+        {
+            "name": "versionlog",
+            "key": "新增外置登录（Authlib-Injector / Yggdrasil）：在登录页切到「外置」，填写验证服务器地址和账号即可登录，启动前会自动刷新登录凭据。<br>外置账号凭据保存在本机；系统支持时会自动加密，不支持时不会把密码写入磁盘。<br>版本设置里新增「模组管理」：可以查看、启用、禁用、删除已安装的模组，也可以从本地文件安装。<br>已安装的模组可以检查更新，并按单项或全部更新，更新时保留原来的禁用状态。<br>安装模组前会提示这个版本已有的同名模组，确认后再替换。<br>新增「校验并补全」：按版本清单检查客户端、依赖库、资源文件和解压出的本地库，只重新下载缺失或损坏的文件。<br>启动动画改为跟随真实的启动阶段，下载 Java 时显示实际下载进度，不再使用随机进度条。<br>启动页去掉固定 2 秒等待，准备完成后直接进入主界面；界面改为居中的简洁卡片。"
+        },
+        {
+            "name": "versionlog_en",
+            "key": "Added external sign-in (Authlib-Injector / Yggdrasil): switch to External on the login page, enter the auth server URL and your account, and the token is refreshed automatically before launch.<br>External account credentials stay on your computer; they are encrypted when the system supports it, and the password is never written to disk when it does not.<br>Added a Mod management panel in version settings to view, enable, disable, and delete installed mods, or install one from a local file.<br>Installed mods can be checked for updates and updated one by one or all at once, keeping each mod's disabled state.<br>Installing a mod now warns when the version already has a mod with the same name and asks before replacing it.<br>Added game file verification and repair: checks the client, libraries, assets, and extracted natives against the version manifest and only downloads missing or damaged files again.<br>The launch animation now follows real launch stages and shows actual download progress while Java is being downloaded, instead of a random progress bar.<br>The startup screen no longer waits a fixed 2 seconds; it opens the main window as soon as everything is ready, with a cleaner centered card design."
+        },
+        {
+            "name": "version",
             "key": "1.10.2"
         },
         {

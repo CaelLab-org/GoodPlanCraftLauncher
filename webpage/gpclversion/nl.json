@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.10.2",
-  "updated": "2026-12-05",
+  "latest": "1.11.0",
+  "updated": "2026-12-16",
   "versions": [
+    {
+      "version": "1.11.0",
+      "anchor": "v1-11-0",
+      "date": "2026-12-16",
+      "title": "Externe aanmelding en beheer van geïnstalleerde mods",
+      "log": [
+        "Externe aanmelding toegevoegd (Authlib-Injector / Yggdrasil): kies op de inlogpagina «Extern», vul de adres van de authenticatieserver en je account in; het token wordt vóór het starten automatisch vernieuwd.",
+        "Inloggegevens van het externe account blijven op je apparaat; ze worden versleuteld als het systeem dat ondersteunt, en anders wordt het wachtwoord niet naar schijf geschreven.",
+        "«Mod-beheer» toegevoegd in de versie-instellingen: geïnstalleerde mods bekijken, inschakelen, uitschakelen, verwijderen of installeren vanuit een lokaal bestand.",
+        "Geïnstalleerde mods kunnen op updates worden gecontroleerd en afzonderlijk of allemaal tegelijk worden bijgewerkt, met behoud van de uitgeschakelde status.",
+        "Voordat een mod wordt geïnstalleerd, krijg je een waarschuwing als deze versie al een mod met dezelfde naam heeft, en wordt om bevestiging gevraagd voordat deze wordt vervangen.",
+        "«Bestanden controleren en repareren» toegevoegd: controleert client, bibliotheken, assets en uitgepakte natives aan de hand van het versiemanifest en downloadt alleen ontbrekende of beschadigde bestanden opnieuw.",
+        "De startanimatie volgt nu de echte startfasen en toont tijdens het downloaden van Java de werkelijke voortgang, in plaats van een willekeurige voortgangsbalk.",
+        "Het startscherm wacht niet meer vast 2 seconden; het hoofdvenster opent zodra alles klaar is, met een eenvoudiger gecentreerde kaart."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-Setup.exe",
+        "file": "GPCL-1.11.0-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-linux-x64.tar.gz",
+      "linuxSha256": "44096351900a52365ad020b4846d14af5cf22c92faad3cb55b76b1f37fb21238",
+      "linuxSize": "100.9 MB"
+    },
     {
       "version": "1.10.2",
       "anchor": "v1-10-2",

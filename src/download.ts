@@ -11,6 +11,7 @@ import { CHANNELS } from './ipc-channels';
 
 // __IMPORTS_BEGIN__
 import { BrowserWindow, dialog, ipcMain, net } from 'electron';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
@@ -511,9 +512,26 @@ function reportTransferFailed(dest: string): void {
 }
 
 
-export async function downloadWithPool(sources: string[], dest: string, label: string): Promise<void> {
+function normalizeSha1(value: any): string {
+  const text: string = String(value || '').trim().toLowerCase();
+  return /^[a-f0-9]{40}$/.test(text) ? text : '';
+}
+
+
+function sha1OfFile(filePath: string): Promise<string> {
+  return new Promise<string>((resolve, reject) => {
+    const hash = crypto.createHash('sha1');
+    const stream = fs.createReadStream(filePath);
+    stream.on('data', (chunk: any) => hash.update(chunk));
+    stream.on('end', () => resolve(hash.digest('hex')));
+    stream.on('error', (error: any) => reject(error));
+  });
+}
+
+
+export async function downloadWithPool(sources: string[], dest: string, label: string, expectedSha1?: string): Promise<void> {
   return new Promise<void>((resolve, reject) => {
-    downloadQueue.push({ sources, dest, label, resolve, reject });
+    downloadQueue.push({ sources, dest, label, expectedSha1: normalizeSha1(expectedSha1), resolve, reject });
     processDownloadQueue();
   });
 }
@@ -523,7 +541,7 @@ export async function processDownloadQueue(): Promise<void> {
   while (downloadQueue.length > 0 && activeDownloads < MAX_CONCURRENT && !shouldCancelDownload) {
     const task: any = downloadQueue.shift();
     setActiveDownloads(activeDownloads + 1);
-    downloadFileInternal(task.sources, task.dest, task.label)
+    downloadFileInternal(task.sources, task.dest, task.label, task.expectedSha1)
       .then(() => {
         task.resolve();
       })
@@ -549,16 +567,25 @@ export async function processDownloadQueue(): Promise<void> {
 }
 
 
-export async function downloadFile(url: string, dest: string, label: string, sources?: string[]): Promise<void> {
+export async function downloadFile(url: string, dest: string, label: string, sources?: string[], expectedSha1?: string): Promise<void> {
+  const expected: string = normalizeSha1(expectedSha1);
   if (fs.existsSync(dest)) {
     const stat = fs.statSync(dest);
-    if (stat.size > 1024) {
+    if (expected) {
+      const actual: string = await sha1OfFile(dest).catch((): string => '');
+      if (actual === expected) {
+        reportTransferDone(dest, stat.size, label);
+        return;
+      }
+      writeLog(`[下载] ${label} 校验不一致，重新下载: ${dest}`);
+      try { fs.unlinkSync(dest); } catch {}
+    } else if (stat.size > 1024) {
       reportTransferDone(dest, stat.size, label);
       return;
     }
   }
   const list: string[] = sources && sources.length > 0 ? sources : buildSourceUrls(url, fileSourcePolicy);
-  await downloadWithPool(list, dest, label);
+  await downloadWithPool(list, dest, label, expected);
 }
 
 
@@ -805,13 +832,20 @@ async function downloadFileOnce(url: string, dest: string, label: string, timeou
 }
 
 
-export async function downloadFileInternal(sources: string[], dest: string, label: string): Promise<void> {
+export async function downloadFileInternal(sources: string[], dest: string, label: string, expectedSha1?: string): Promise<void> {
+  const expected: string = normalizeSha1(expectedSha1);
   let lastError: any = null;
 
   for (let i = 0; i < sources.length; i++) {
     const url: string = sources[i];
     try {
       await downloadFileOnce(url, dest, label, sourceTimeout(fileSourcePolicy, i === 0, 'file'));
+      if (expected) {
+        const actual: string = await sha1OfFile(dest).catch((): string => '');
+        if (actual !== expected) {
+          throw new Error(`文件校验失败: ${label}`);
+        }
+      }
       return;
     } catch (error: any) {
       lastError = error;
@@ -888,7 +922,7 @@ setProgressStage(t('ui.preparing_download'));
     if (!fs.existsSync(versionJarPath)) {
       const clientSources: string[] = buildSourceUrls(versionData.downloads.client.url, fileSourcePolicy, `https://bmclapi2.bangbang93.com/version/${versionId}/client`);
       beginProgressSession(Number(versionData.downloads.client.size) || 0, 1);
-      await downloadFile(versionData.downloads.client.url, versionJarPath, t('ui.client'), clientSources);
+      await downloadFile(versionData.downloads.client.url, versionJarPath, t('ui.client'), clientSources, versionData.downloads.client.sha1);
       finishProgressSession();
     }
 
@@ -901,7 +935,7 @@ setProgressStage(t('ui.preparing_download'));
     if (!fs.existsSync(assetIndexPath)) {
       const assetIndexSources: string[] = buildSourceUrls(versionData.assetIndex.url, versionSourcePolicy);
       beginProgressSession(Number(versionData.assetIndex.size) || 0, 1);
-      await downloadFile(versionData.assetIndex.url, assetIndexPath, t('ui.asset_index'), assetIndexSources);
+      await downloadFile(versionData.assetIndex.url, assetIndexPath, t('ui.asset_index'), assetIndexSources, versionData.assetIndex.sha1);
       finishProgressSession();
     }
 
@@ -938,7 +972,8 @@ setProgressStage(t('ui.preparing_download'));
           sources: buildSourceUrls(assetUrl, fileSourcePolicy),
           dest: assetPath,
           label: t('ui.asset_name', { name }),
-          size
+          size,
+          sha1: hash
         });
       }
     }
@@ -957,7 +992,8 @@ setProgressStage(t('ui.preparing_download'));
             sources: buildSourceUrls(lib.downloads.artifact.url, fileSourcePolicy),
             dest: libPath,
             label: t('ui.library_name', { name: lib.name }),
-            size
+            size,
+            sha1: lib.downloads.artifact.sha1
           });
         }
       }
@@ -973,7 +1009,8 @@ setProgressStage(t('ui.preparing_download'));
                 sources: buildSourceUrls(info.url, fileSourcePolicy),
                 dest: libPath,
                 label: t('ui.native_library_name', { name: lib.name }),
-                size
+                size,
+                sha1: info.sha1
               });
             }
           }
@@ -983,7 +1020,7 @@ setProgressStage(t('ui.preparing_download'));
 
     beginProgressSession(totalBytes, toDownload.length);
 
-    const downloadPromises: Promise<void>[] = toDownload.map((item: any) => downloadFile(item.url, item.dest, item.label, item.sources));
+    const downloadPromises: Promise<void>[] = toDownload.map((item: any) => downloadFile(item.url, item.dest, item.label, item.sources, item.sha1));
     await Promise.all(downloadPromises);
     finishProgressSession();
 
@@ -1545,4 +1582,344 @@ export function generateLaunchDisplayName(versionId: string, root?: string): str
   
   return parts.join(' ');
 }
+
+
+// ========== 版本文件校验与补全 ==========
+
+interface VersionFileCheckEntry {
+  kind: 'client' | 'library' | 'asset';
+  label: string;
+  path: string;
+  url: string;
+  sources: string[];
+  sha1: string;
+  size: number;
+}
+
+let versionRepairRunning: boolean = false;
+
+function findVersionJsonFile(versionId: string, rootDir: string): string | null {
+  const versionDir: string = path.join(rootDir, 'versions', versionId);
+  const exact: string = path.join(versionDir, `${versionId}.json`);
+  if (fs.existsSync(exact)) return exact;
+  try {
+    const other: string | undefined = fs.readdirSync(versionDir).find((file: string) => file.endsWith('.json'));
+    return other ? path.join(versionDir, other) : null;
+  } catch {
+    return null;
+  }
+}
+
+function resolveVersionForCheck(versionId: string, rootDir: string, depth: number = 0): any {
+  if (depth > 20) throw new Error('Version inheritance is too deep');
+  const file: string | null = findVersionJsonFile(versionId, rootDir);
+  if (!file) throw new Error(`Version JSON not found: ${versionId}`);
+  const data: any = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!data.inheritsFrom) return data;
+
+  const parentId: string = String(data.inheritsFrom);
+  if (!findVersionJsonFile(parentId, rootDir)) {
+    throw new Error(t('ui.base_game_missing_reinstall', { version: parentId }));
+  }
+  const parent: any = resolveVersionForCheck(parentId, rootDir, depth + 1);
+  const merged: any = { ...parent, ...data };
+  const libMap: Map<string, any> = new Map();
+  for (const lib of parent.libraries || []) {
+    if (lib && lib.name) libMap.set(String(lib.name), lib);
+  }
+  for (const lib of data.libraries || []) {
+    if (lib && lib.name) libMap.set(String(lib.name), lib);
+  }
+  merged.libraries = Array.from(libMap.values());
+  return merged;
+}
+
+function baseVersionIdFor(versionId: string, rootDir: string): string {
+  let current: string = versionId;
+  const seen: Set<string> = new Set();
+  while (!seen.has(current)) {
+    seen.add(current);
+    const file: string | null = findVersionJsonFile(current, rootDir);
+    if (!file) break;
+    try {
+      const data: any = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (!data.inheritsFrom) break;
+      current = String(data.inheritsFrom);
+    } catch {
+      break;
+    }
+  }
+  return current;
+}
+
+function buildVersionCheckEntries(versionId: string, rootDir: string, resolved: any): { entries: VersionFileCheckEntry[]; nativeJars: VersionFileCheckEntry[]; assetIndex: VersionFileCheckEntry | null } {
+  const entries: VersionFileCheckEntry[] = [];
+  const nativeJars: VersionFileCheckEntry[] = [];
+  const baseId: string = baseVersionIdFor(versionId, rootDir);
+  const client: any = resolved.downloads?.client;
+  if (client?.url) {
+    entries.push({
+      kind: 'client',
+      label: t('ui.client'),
+      path: path.join(rootDir, 'versions', baseId, `${baseId}.jar`),
+      url: String(client.url),
+      sources: buildSourceUrls(String(client.url), fileSourcePolicy),
+      sha1: normalizeSha1(client.sha1),
+      size: Number(client.size) || 0
+    });
+  }
+
+  const nativeClassifier: string = nativesClassifier();
+  for (const lib of resolved.libraries || []) {
+    if (!matchesLibraryRules(lib.rules)) continue;
+    const artifact: any = lib.downloads?.artifact;
+    if (artifact?.url && artifact?.path) {
+      entries.push({
+        kind: 'library',
+        label: t('ui.library_name', { name: lib.name || artifact.path }),
+        path: path.join(rootDir, 'libraries', artifact.path),
+        url: String(artifact.url),
+        sources: buildSourceUrls(String(artifact.url), fileSourcePolicy),
+        sha1: normalizeSha1(artifact.sha1),
+        size: Number(artifact.size) || 0
+      });
+    }
+    const classifier: any = lib.downloads?.classifiers?.[nativeClassifier];
+    if (classifier?.url && classifier?.path) {
+      const nativeEntry: VersionFileCheckEntry = {
+        kind: 'library',
+        label: t('ui.native_library_name', { name: lib.name || classifier.path }),
+        path: path.join(rootDir, 'libraries', classifier.path),
+        url: String(classifier.url),
+        sources: buildSourceUrls(String(classifier.url), fileSourcePolicy),
+        sha1: normalizeSha1(classifier.sha1),
+        size: Number(classifier.size) || 0
+      };
+      entries.push(nativeEntry);
+      nativeJars.push(nativeEntry);
+    }
+  }
+
+  let assetIndex: VersionFileCheckEntry | null = null;
+  if (resolved.assetIndex?.id && resolved.assetIndex?.url) {
+    assetIndex = {
+      kind: 'asset',
+      label: t('ui.asset_index'),
+      path: path.join(rootDir, 'assets', 'indexes', `${resolved.assetIndex.id}.json`),
+      url: String(resolved.assetIndex.url),
+      sources: buildSourceUrls(String(resolved.assetIndex.url), versionSourcePolicy),
+      sha1: normalizeSha1(resolved.assetIndex.sha1),
+      size: Number(resolved.assetIndex.size) || 0
+    };
+  }
+
+  return { entries, nativeJars, assetIndex };
+}
+
+function buildAssetCheckEntries(assetIndexData: any, rootDir: string): VersionFileCheckEntry[] {
+  const entries: VersionFileCheckEntry[] = [];
+  const objects: Record<string, any> = assetIndexData?.objects || {};
+  for (const [name, obj] of Object.entries(objects) as [string, any][]) {
+    const hash: string = String(obj?.hash || '');
+    if (!/^[a-f0-9]{40}$/i.test(hash)) continue;
+    const prefix: string = hash.substring(0, 2);
+    const url: string = `https://resources.download.minecraft.net/${prefix}/${hash}`;
+    entries.push({
+      kind: 'asset',
+      label: t('ui.asset_name', { name }),
+      path: path.join(rootDir, 'assets', 'objects', prefix, hash),
+      url,
+      sources: buildSourceUrls(url, fileSourcePolicy),
+      sha1: normalizeSha1(hash),
+      size: Number(obj.size) || 0
+    });
+  }
+  return entries;
+}
+
+async function versionCheckEntryIsValid(entry: VersionFileCheckEntry): Promise<boolean> {
+  if (!fs.existsSync(entry.path)) return false;
+  let stat: fs.Stats;
+  try {
+    stat = fs.statSync(entry.path);
+  } catch {
+    return false;
+  }
+  if (!stat.isFile()) return false;
+  if (entry.sha1) {
+    const actual: string = await sha1OfFile(entry.path).catch((): string => '');
+    return actual === entry.sha1;
+  }
+  if (entry.size > 0) return stat.size === entry.size;
+  return stat.size > 0;
+}
+
+async function findInvalidVersionFiles(entries: VersionFileCheckEntry[], concurrency: number = 8): Promise<VersionFileCheckEntry[]> {
+  const invalid: VersionFileCheckEntry[] = [];
+  let nextIndex: number = 0;
+  const workers: Promise<void>[] = [];
+  for (let i: number = 0; i < Math.min(concurrency, entries.length); i++) {
+    workers.push((async (): Promise<void> => {
+      while (nextIndex < entries.length) {
+        const entry: VersionFileCheckEntry = entries[nextIndex++];
+        if (!(await versionCheckEntryIsValid(entry))) invalid.push(entry);
+      }
+    })());
+  }
+  await Promise.all(workers);
+  return invalid;
+}
+
+async function repairVersionFileEntries(entries: VersionFileCheckEntry[]): Promise<{ repaired: number; failed: Array<{ label: string; path: string; error: string }> }> {
+  const failed: Array<{ label: string; path: string; error: string }> = [];
+  let repaired: number = 0;
+  if (entries.length === 0) return { repaired, failed };
+
+  let totalBytes: number = 0;
+  for (const entry of entries) totalBytes += entry.size || 0;
+  beginProgressSession(totalBytes, entries.length);
+  try {
+    await Promise.all(entries.map(async (entry: VersionFileCheckEntry): Promise<void> => {
+      try {
+        if (fs.existsSync(entry.path)) fs.unlinkSync(entry.path);
+        await downloadFile(entry.url, entry.path, entry.label, entry.sources, entry.sha1 || undefined);
+        repaired++;
+      } catch (error: any) {
+        failed.push({ label: entry.label, path: entry.path, error: error?.message || String(error) });
+      }
+    }));
+  } finally {
+    finishProgressSession();
+  }
+  return { repaired, failed };
+}
+
+function nativesNeedExtraction(nativeJars: VersionFileCheckEntry[], nativesDir: string): boolean {
+  if (nativeJars.length === 0) return false;
+  if (!fs.existsSync(nativesDir)) return true;
+  const AdmZip: any = require('adm-zip');
+  for (const jar of nativeJars) {
+    try {
+      const zip: any = new AdmZip(jar.path);
+      for (const entry of zip.getEntries()) {
+        if (entry.isDirectory) continue;
+        const dest: string = path.join(nativesDir, entry.entryName);
+        if (!fs.existsSync(dest)) return true;
+        const expectedSize: number = Number(entry.header?.size) || 0;
+        if (expectedSize > 0) {
+          try {
+            if (fs.statSync(dest).size !== expectedSize) return true;
+          } catch {
+            return true;
+          }
+        }
+      }
+    } catch {
+      return true;
+    }
+  }
+  return false;
+}
+
+function extractNativeJars(nativeJars: VersionFileCheckEntry[], nativesDir: string): void {
+  fs.mkdirSync(nativesDir, { recursive: true });
+  const AdmZip: any = require('adm-zip');
+  for (const jar of nativeJars) {
+    const zip: any = new AdmZip(jar.path);
+    zip.extractAllTo(nativesDir, true);
+  }
+}
+
+export async function repairVersionFiles(versionId: string, root?: string): Promise<any> {
+  if (!versionId) return { success: false, error: 'Missing version name' };
+  if (versionRepairRunning || isDownloading || isJavaDownloading || activeDownloads > 0) {
+    return { success: false, error: t('ui.a_download_is_running_try_again_later') };
+  }
+
+  versionRepairRunning = true;
+  setShouldCancelDownload(false);
+  loadDownloadSettings();
+  const rootDir: string = root ? path.resolve(root) : GAME_DIR;
+
+  try {
+    const resolved: any = resolveVersionForCheck(versionId, rootDir);
+    const plan: { entries: VersionFileCheckEntry[]; nativeJars: VersionFileCheckEntry[]; assetIndex: VersionFileCheckEntry | null } = buildVersionCheckEntries(versionId, rootDir, resolved);
+    let repaired: number = 0;
+    let checked: number = plan.entries.length;
+    let nativesRepaired: boolean = false;
+    const failed: Array<{ label: string; path: string; error: string }> = [];
+
+    const invalidEntries: VersionFileCheckEntry[] = await findInvalidVersionFiles(plan.entries);
+    if (invalidEntries.length > 0) {
+      const result = await repairVersionFileEntries(invalidEntries);
+      repaired += result.repaired;
+      failed.push(...result.failed);
+    }
+
+    let assetIndexData: any = null;
+    if (plan.assetIndex) {
+      checked++;
+      if (!(await versionCheckEntryIsValid(plan.assetIndex))) {
+        const result = await repairVersionFileEntries([plan.assetIndex]);
+        repaired += result.repaired;
+        failed.push(...result.failed);
+      }
+      try {
+        assetIndexData = JSON.parse(fs.readFileSync(plan.assetIndex.path, 'utf8'));
+      } catch (error: any) {
+        if (!failed.some((item) => item.path === plan.assetIndex.path)) {
+          failed.push({ label: plan.assetIndex.label, path: plan.assetIndex.path, error: error?.message || String(error) });
+        }
+      }
+    }
+
+    if (assetIndexData) {
+      const assetEntries: VersionFileCheckEntry[] = buildAssetCheckEntries(assetIndexData, rootDir);
+      checked += assetEntries.length;
+      const invalidAssets: VersionFileCheckEntry[] = await findInvalidVersionFiles(assetEntries);
+      if (invalidAssets.length > 0) {
+        const result = await repairVersionFileEntries(invalidAssets);
+        repaired += result.repaired;
+        failed.push(...result.failed);
+      }
+    }
+
+    if (plan.nativeJars.length > 0) {
+      const baseId: string = baseVersionIdFor(versionId, rootDir);
+      const nativesDir: string = path.join(rootDir, 'versions', baseId, 'natives');
+      const nativeJarFailed: boolean = plan.nativeJars.some((jar) => failed.some((item) => item.path === jar.path));
+      if (!nativeJarFailed && nativesNeedExtraction(plan.nativeJars, nativesDir)) {
+        try {
+          extractNativeJars(plan.nativeJars, nativesDir);
+          nativesRepaired = true;
+          repaired++;
+        } catch (error: any) {
+          failed.push({ label: 'Natives', path: nativesDir, error: error?.message || String(error) });
+        }
+      }
+    }
+
+    writeLog(`[校验] ${versionId} 完成：检查 ${checked} 个文件，补全 ${repaired} 个，失败 ${failed.length} 个`);
+    if (failed.length > 0) {
+      return {
+        success: false,
+        repaired,
+        failed: failed.length,
+        checked,
+        nativesRepaired,
+        error: t('ui.failed_to_repair_files', { count: failed.length }),
+        details: failed.slice(0, 10)
+      };
+    }
+    return { success: true, repaired, failed: 0, checked, nativesRepaired };
+  } catch (error: any) {
+    writeLog(`[校验] ${versionId} 失败: ${error?.message || String(error)}`);
+    return { success: false, repaired: 0, failed: 0, error: error?.message || String(error) };
+  } finally {
+    versionRepairRunning = false;
+  }
+}
+
+
+ipcMain.handle(CHANNELS.repairVersionFiles, async (_, versionId: string, root?: string) => repairVersionFiles(versionId, root));
 

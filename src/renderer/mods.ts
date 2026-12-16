@@ -9,7 +9,7 @@
 
 // __IMPORTS_BEGIN__
 import { getLocale, t } from '../i18n';
-import { escapeHtml, getCustomSelectValue, initCustomSelect, setCustomSelectOptions, setStatus, showToast } from './dom';
+import { escapeHtml, getCustomSelectValue, initCustomSelect, setCustomSelectOptions, setStatus, showDialog, showToast } from './dom';
 import { startModInstall, startModpackInstall } from './launch';
 import { allVersions, loadVersions, renderVersionSelectList, selectedVersionId, selectedVersionRoot } from './versions';
 // __IMPORTS_END__
@@ -99,6 +99,10 @@ let currentProject: any = null;
 let installedVersions: any[] = [];
 let targetChoice: TargetChoice | null = null;
 let targetResolve: ((choice: TargetChoice | null) => void) | null = null;
+let targetConflictMap: Map<string, string[]> = new Map();
+let targetProjectType: ResourceProjectType = 'mod';
+let targetPickerItem: any = null;
+let targetPickerVersion: any = null;
 
 function setModStatus(text: string, type: string = 'muted'): void {
   if (!modStatus) return;
@@ -740,6 +744,30 @@ function versionMatches(version: any, target: any, projectType: ResourceProjectT
   return { game, loader };
 }
 
+function normalizedModToken(text: string): string {
+  return String(text || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function modFileBase(file: string): string {
+  return String(file || '').replace(/\.jar(\.disabled)?$/i, '');
+}
+
+function findInstalledModConflicts(item: any, version: any, files: string[]): string[] {
+  const candidates: string[] = [];
+  const add = (value: any): void => {
+    const token: string = normalizedModToken(modFileBase(String(value || '')));
+    if (token.length >= 3 && !candidates.includes(token)) candidates.push(token);
+  };
+  add(item?.slug);
+  add(item?.title);
+  add(version?.fileName);
+  if (candidates.length === 0) return [];
+  return files.filter((file: string) => {
+    const token: string = normalizedModToken(modFileBase(file));
+    return token.length > 0 && candidates.some((candidate: string) => token === candidate || token.startsWith(candidate));
+  });
+}
+
 function closeTargetPicker(choice: TargetChoice | null): void {
   targetOverlay?.classList.add('hidden');
   const resolve = targetResolve;
@@ -778,13 +806,17 @@ function renderCustomDir(dir: string): void {
   selectTarget({ kind: 'dir', dir, label: dir });
 }
 
-async function openTargetPicker(fileLabel: string, version: any, projectType: ResourceProjectType): Promise<TargetChoice | null> {
+async function openTargetPicker(fileLabel: string, version: any, projectType: ResourceProjectType, item?: any): Promise<TargetChoice | null> {
   if (!targetOverlay || !targetList || !targetFile) return null;
 
   await loadInstalledVersions();
   targetFile.textContent = fileLabel;
   targetList.innerHTML = '';
   targetChoice = null;
+  targetConflictMap = new Map();
+  targetProjectType = projectType;
+  targetPickerItem = item || null;
+  targetPickerVersion = version || null;
   if (targetConfirm) {
     targetConfirm.disabled = true;
     targetConfirm.textContent = t('ui.install');
@@ -816,15 +848,40 @@ async function openTargetPicker(fileLabel: string, version: any, projectType: Re
     targetList.innerHTML = `<div class="mod-empty">${escapeHtml(message)}</div>`;
   }
 
+  const installedFilesByTarget: Map<string, string[]> = new Map();
+  if (projectType === 'mod' && candidates.length > 0 && window.gpcl && window.gpcl.modsSummary) {
+    try {
+      const summary: any = await window.gpcl.modsSummary({
+        targets: candidates.map((target: any) => ({ versionId: target.id, root: target.root }))
+      });
+      if (summary?.success && Array.isArray(summary.items)) {
+        for (const info of summary.items) {
+          const key: string = `version:${info.root}:${info.versionId}`;
+          installedFilesByTarget.set(key, Array.isArray(info.files) ? info.files : []);
+        }
+      }
+    } catch {}
+  }
+
   for (const target of candidates) {
     const compat = versionMatches(version, target, projectType);
     const blocked: boolean = isBlocked(target);
     const loaderLabel: string = (target.loaders || []).length ? target.loaders.join(' / ') : (target.hasOptiFine ? 'OptiFine' : t('ui.vanilla'));
+    const rowKey: string = `version:${target.root}:${target.id}`;
+    const installedFiles: string[] = installedFilesByTarget.get(rowKey) || [];
+    const conflicts: string[] = projectType === 'mod' && installedFiles.length > 0
+      ? findInstalledModConflicts(item, version, installedFiles)
+      : [];
     const notes: string[] = [];
     if (target.id === selectedVersionId && target.root === selectedVersionRoot) notes.push(t('ui.currently_launching'));
     if (!blocked && !compat.game) notes.push(t('ui.game_version_mismatch'));
     if (!blocked && !compat.loader) notes.push(t('ui.loader_mismatch'));
     if (projectType === 'mod' && !blocked && !target.isolated) notes.push(t('ui.first_install_will_enable_version_isolation'));
+    if (installedFiles.length > 0) notes.push(t('ui.mods_installed_count', { count: installedFiles.length }));
+    if (conflicts.length > 0) {
+      targetConflictMap.set(rowKey, conflicts);
+      notes.push(t('ui.mod_will_replace', { names: conflicts.slice(0, 2).join(', ') }));
+    }
 
     const reasons: string[] = [];
     if (blocked && !compat.game) reasons.push(t('ui.game_version_mismatch'));
@@ -832,7 +889,7 @@ async function openTargetPicker(fileLabel: string, version: any, projectType: Re
 
     const row: HTMLDivElement = document.createElement('div');
     row.className = blocked ? 'mod-target-item incompatible' : 'mod-target-item';
-    row.dataset.key = `version:${target.root}:${target.id}`;
+    row.dataset.key = rowKey;
     row.innerHTML = `
       <div class="mod-target-name">
         <span>${escapeHtml(target.id)}</span>
@@ -868,7 +925,28 @@ async function openTargetPicker(fileLabel: string, version: any, projectType: Re
 
 async function confirmTarget(): Promise<void> {
   if (!targetChoice) return;
-  closeTargetPicker(targetChoice);
+  const choice: TargetChoice = targetChoice;
+  let conflicts: string[] = [];
+  if (targetProjectType === 'mod') {
+    if (choice.kind === 'version') {
+      conflicts = targetConflictMap.get(`version:${choice.root}:${choice.id}`) || [];
+    } else if (targetPickerItem && targetPickerVersion && window.gpcl.modsSummary) {
+      try {
+        const summary: any = await window.gpcl.modsSummary({ targets: [{ dir: choice.dir }] });
+        const files: string[] = Array.isArray(summary?.items?.[0]?.files) ? summary.items[0].files : [];
+        conflicts = findInstalledModConflicts(targetPickerItem, targetPickerVersion, files);
+      } catch {}
+    }
+  }
+  if (conflicts.length > 0) {
+    const confirmed: boolean = await showDialog({
+      type: 'confirm',
+      title: t('ui.replace_existing_mods'),
+      message: t('ui.replace_existing_mods_message', { names: conflicts.slice(0, 3).join(', ') })
+    });
+    if (!confirmed) return;
+  }
+  closeTargetPicker(choice);
 }
 
 let packResolve: ((name: string | null) => void) | null = null;
@@ -924,7 +1002,7 @@ function installModpack(item: any, version: any, btn: HTMLButtonElement): void {
 async function installMod(item: any, version: any, btn: HTMLButtonElement): Promise<void> {
   const projectType: ResourceProjectType = item.projectType || currentProjectType;
   const fileLabel: string = version.fileName || version.name || t('ui.label_file', { label: t(RESOURCE_TYPES[projectType].label) });
-  const choice: TargetChoice | null = await openTargetPicker(fileLabel, version, projectType);
+  const choice: TargetChoice | null = await openTargetPicker(fileLabel, version, projectType, item);
   if (!choice) return;
 
   const originalText: string = btn.textContent || t('ui.install');

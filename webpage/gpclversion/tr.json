@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.10.2",
-  "updated": "2026-12-05",
+  "latest": "1.11.0",
+  "updated": "2026-12-16",
   "versions": [
+    {
+      "version": "1.11.0",
+      "anchor": "v1-11-0",
+      "date": "2026-12-16",
+      "title": "Harici giriş ve yüklü mod yönetimi",
+      "log": [
+        "Harici giriş eklendi (Authlib-Injector / Yggdrasil): giriş sayfasında «Harici» seçeneğini seçin, kimlik doğrulama sunucusu adresini ve hesabınızı girin; belirteç başlatmadan önce otomatik yenilenir.",
+        "Harici hesap bilgileri cihazınızda kalır; sistem destekliyorsa şifrelenir, desteklemiyorsa parola diske yazılmaz.",
+        "Sürüm ayarlarına «Mod yönetimi» eklendi: yüklü modları görüntüleyin, etkinleştirin, devre dışı bırakın, silin veya yerel dosyadan yükleyin.",
+        "Yüklü modlar güncellemeleri denetleyebilir ve tek tek ya da toplu olarak güncellenebilir; devre dışı durumu korunur.",
+        "Bir mod yüklenmeden önce bu sürümde aynı adlı bir mod varsa uyarı gösterilir ve değiştirmeden önce onay istenir.",
+        "«Dosyaları doğrula ve onar» eklendi: istemciyi, kitaplıkları, varlıkları ve çıkarılan yerel dosyaları sürüm bildirimine göre denetler ve yalnızca eksik veya bozuk dosyaları yeniden indirir.",
+        "Başlatma animasyonu artık gerçek başlatma aşamalarını izliyor ve Java indirilirken gerçek ilerlemeyi gösteriyor; rastgele ilerleme çubuğu kaldırıldı.",
+        "Başlangıç ekranı artık sabit 2 saniye beklemiyor; her şey hazır olduğunda ana pencere açılıyor ve tasarım daha sade, ortalanmış bir karta dönüştü."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-Setup.exe",
+        "file": "GPCL-1.11.0-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-linux-x64.tar.gz",
+      "linuxSha256": "44096351900a52365ad020b4846d14af5cf22c92faad3cb55b76b1f37fb21238",
+      "linuxSize": "100.9 MB"
+    },
     {
       "version": "1.10.2",
       "anchor": "v1-10-2",

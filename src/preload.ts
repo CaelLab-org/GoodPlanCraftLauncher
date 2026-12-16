@@ -89,6 +89,11 @@ const gpclApi: GPCLApi = {
     ipcRenderer.on(CHANNELS.gameWindowCreated, listener);
     return () => ipcRenderer.removeListener(CHANNELS.gameWindowCreated, listener);
   },
+  onLaunchStage: (callback) => {
+    const listener = (_event: any, data: any) => callback(data);
+    ipcRenderer.on(CHANNELS.launchStage, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.launchStage, listener);
+  },
   selectJavaVersion: (data) => ipcRenderer.invoke(CHANNELS.selectJavaVersion, data),
   installJava: (javaVersion: string) => ipcRenderer.invoke(CHANNELS.installJava, javaVersion),
   uninstallJava: (javaVersion: string) => ipcRenderer.invoke(CHANNELS.uninstallJava, javaVersion),
@@ -148,10 +153,18 @@ const gpclApi: GPCLApi = {
   modsProjectInfo: (options) => ipcRenderer.invoke(CHANNELS.modsProjectInfo, options),
   modsInstall: (options) => ipcRenderer.invoke(CHANNELS.modsInstall, options),
   modsInstallDirect: (options) => ipcRenderer.invoke(CHANNELS.modsInstallDirect, options),
+  modsList: (options) => ipcRenderer.invoke(CHANNELS.modsList, options),
+  modsSummary: (options) => ipcRenderer.invoke(CHANNELS.modsSummary, options),
+  modsSetEnabled: (options) => ipcRenderer.invoke(CHANNELS.modsSetEnabled, options),
+  modsDelete: (options) => ipcRenderer.invoke(CHANNELS.modsDelete, options),
+  modsInstallFiles: (options) => ipcRenderer.invoke(CHANNELS.modsInstallFiles, options),
+  modsCheckUpdates: (options) => ipcRenderer.invoke(CHANNELS.modsCheckUpdates, options),
+  modsUpdateInstalled: (options) => ipcRenderer.invoke(CHANNELS.modsUpdateInstalled, options),
   modpackInstall: (options) => ipcRenderer.invoke(CHANNELS.modpackInstall, options),
   curseforgeLookup: (options) => ipcRenderer.invoke(CHANNELS.modsCurseforgeLookup, options),
   getModsDir: (versionId?: string, root?: string) => ipcRenderer.invoke(CHANNELS.getModsDir, versionId, root),
   getVersionInfo: (versionId: string, root?: string) => ipcRenderer.invoke(CHANNELS.getVersionInfo, versionId, root),
+  repairVersionFiles: (versionId: string, root?: string) => ipcRenderer.invoke(CHANNELS.repairVersionFiles, versionId, root),
   listInstalledVersions: () => ipcRenderer.invoke(CHANNELS.listInstalledVersions),
   onModDownloadProgress: (callback) => {
     const listener = (_event: any, data: any) => callback(data);
@@ -193,6 +206,10 @@ const gpclApi: GPCLApi = {
     // download-progress 在 launch / java-panel 里只在启动时注册一次，清掉就没人补回来
   },
 
+  startExternalAuth: (options) => ipcRenderer.invoke(CHANNELS.startExternalAuth, options),
+  getExternalAuth: () => ipcRenderer.invoke(CHANNELS.getExternalAuth),
+  logoutExternalAuth: () => ipcRenderer.invoke(CHANNELS.logoutExternalAuth),
+  refreshExternalAuth: () => ipcRenderer.invoke(CHANNELS.refreshExternalAuth),
   startMicrosoftAuth: () => ipcRenderer.invoke(CHANNELS.startMicrosoftAuth),
   cancelMicrosoftAuth: () => ipcRenderer.invoke(CHANNELS.cancelMicrosoftAuth),
   openMicrosoftAuthBrowser: () => ipcRenderer.invoke(CHANNELS.openMicrosoftAuthBrowser),

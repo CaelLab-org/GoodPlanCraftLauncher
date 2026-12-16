@@ -165,7 +165,7 @@ function listStoredAccounts(): any {
  */
 
 import { CHANNELS } from './ipc-channels';
-async function requestJson(url: string, options: {
+export async function requestJson(url: string, options: {
   method?: string;
   headers?: Record<string, string>;
   body?: string;

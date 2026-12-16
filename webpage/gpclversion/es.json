@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.10.2",
-  "updated": "2026-12-05",
+  "latest": "1.11.0",
+  "updated": "2026-12-16",
   "versions": [
+    {
+      "version": "1.11.0",
+      "anchor": "v1-11-0",
+      "date": "2026-12-16",
+      "title": "Inicio de sesión externo y gestión de mods instalados",
+      "log": [
+        "Se añadió el inicio de sesión externo (Authlib-Injector / Yggdrasil): en la página de acceso elige «Externo», introduce la dirección del servidor de autenticación y tu cuenta; el token se renueva automáticamente antes de iniciar.",
+        "Las credenciales de la cuenta externa se guardan en tu equipo; se cifran cuando el sistema lo admite y, si no, la contraseña no se escribe en el disco.",
+        "Se añadió «Gestión de mods» en los ajustes de versión: ver, activar, desactivar, eliminar mods instalados o instalar uno desde un archivo local.",
+        "Los mods instalados se pueden comprobar en busca de actualizaciones y actualizar uno a uno o todos a la vez, manteniendo su estado de desactivado.",
+        "Antes de instalar un mod se avisa si esa versión ya tiene un mod con el mismo nombre y se pide confirmación antes de reemplazarlo.",
+        "Se añadió «Verificar y reparar» archivos del juego: revisa el cliente, las bibliotecas, los recursos y los nativos extraídos según el manifiesto y solo vuelve a descargar los archivos faltantes o dañados.",
+        "La animación de inicio sigue las etapas reales y muestra el progreso real de descarga de Java, en lugar de una barra de progreso aleatoria.",
+        "La pantalla de inicio ya no espera 2 segundos fijos; abre la ventana principal en cuanto todo está listo, con un diseño de tarjeta centrada más sencillo."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-Setup.exe",
+        "file": "GPCL-1.11.0-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-linux-x64.tar.gz",
+      "linuxSha256": "44096351900a52365ad020b4846d14af5cf22c92faad3cb55b76b1f37fb21238",
+      "linuxSize": "100.9 MB"
+    },
     {
       "version": "1.10.2",
       "anchor": "v1-10-2",

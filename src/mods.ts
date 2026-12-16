@@ -10,7 +10,8 @@ import { CHANNELS } from './ipc-channels';
 
 
 // __IMPORTS_BEGIN__
-import { BrowserWindow, ipcMain } from 'electron';
+import { BrowserWindow, dialog, ipcMain } from 'electron';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import https from 'https';
@@ -18,6 +19,7 @@ import http from 'http';
 import zlib from 'zlib';
 
 import { GAME_DIR, getGameDirEntries, getVersionGameDir, getVersionIsolationChoice, isVersionIsolated, loadSettings, markVersionIsolated, writeLog } from './config';
+import { t } from './i18n';
 import { recordInstanceMods } from './instance';
 import { curseForgeCdnUrl as buildCurseForgeCdnUrl } from './shared';
 import { setModDownloadAbortHandler, setShouldCancelDownload, shouldCancelDownload } from './state';
@@ -1416,3 +1418,447 @@ ipcMain.handle(CHANNELS.modsInstall, async (_, options: any) => {
 
 
 ipcMain.handle(CHANNELS.getModsDir, (_, versionId?: string, root?: string) => versionId ? path.join(getVersionGameDir(versionId, root || GAME_DIR), 'mods') : path.join(GAME_DIR, 'mods'));
+
+
+// ========== 已安装模组管理 ==========
+
+interface InstalledModEntry {
+  file: string;
+  name: string;
+  modId: string;
+  version: string;
+  description: string;
+  loaders: string[];
+  enabled: boolean;
+  size: number;
+  modified: number;
+}
+
+interface ModUpdateCandidate {
+  projectId: string;
+  versionId: string;
+  versionNumber: string;
+  name: string;
+  fileName: string;
+}
+
+function resolveModsDirectory(options: any): string {
+  const dir: string = String(options?.dir || '').trim();
+  if (dir) return path.join(path.resolve(dir), 'mods');
+  const versionId: string = String(options?.versionId || '').trim();
+  const root: string = String(options?.root || '').trim() || GAME_DIR;
+  if (versionId) return path.join(getVersionGameDir(versionId, root), 'mods');
+  return path.join(GAME_DIR, 'mods');
+}
+
+function isManagedModFile(file: string): boolean {
+  const lower: string = file.toLowerCase();
+  return lower.endsWith('.jar') || lower.endsWith('.jar.disabled');
+}
+
+function readZipJson(zip: any, entryName: string): any {
+  try {
+    const entry: any = zip.getEntry(entryName);
+    if (!entry) return null;
+    const text: string = zip.readAsText(entry);
+    return text ? JSON.parse(text) : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseInstalledMod(filePath: string, fileName: string): { name: string; modId: string; version: string; description: string; loaders: string[] } {
+  const fallbackName: string = fileName.replace(/\.jar(\.disabled)?$/i, '');
+  let name: string = fallbackName;
+  let modId: string = '';
+  let version: string = '';
+  let description: string = '';
+  const loaders: string[] = [];
+
+  try {
+    const AdmZip: any = require('adm-zip');
+    const zip: any = new AdmZip(filePath);
+
+    const fabric: any = readZipJson(zip, 'fabric.mod.json');
+    if (fabric) {
+      modId = String(fabric.id || modId);
+      version = String(fabric.version || version);
+      name = String(fabric.name || name);
+      description = String(fabric.description || description);
+      loaders.push('fabric');
+    }
+
+    const quilt: any = readZipJson(zip, 'quilt.mod.json');
+    if (quilt) {
+      const loader: any = quilt.quilt_loader || {};
+      const meta: any = loader.metadata || {};
+      modId = modId || String(loader.id || '');
+      version = version || String(loader.version || '');
+      name = String(meta.name || name);
+      description = description || String(meta.description || '');
+      loaders.push('quilt');
+    }
+
+    const tomlEntry: string = zip.getEntry('META-INF/neoforge.mods.toml')
+      ? 'META-INF/neoforge.mods.toml'
+      : (zip.getEntry('META-INF/mods.toml') ? 'META-INF/mods.toml' : '');
+    if (tomlEntry) {
+      const text: string = zip.readAsText(tomlEntry) || '';
+      const pick = (pattern: RegExp): string => {
+        const matched: RegExpMatchArray | null = text.match(pattern);
+        return matched && matched[1] ? String(matched[1]).trim() : '';
+      };
+      modId = modId || pick(/^\s*modId\s*=\s*"([^"]+)"/m);
+      version = version || pick(/^\s*version\s*=\s*"([^"]+)"/m);
+      name = pick(/^\s*displayName\s*=\s*"([^"]+)"/m) || name;
+      const descMatch: RegExpMatchArray | null = text.match(/^\s*description\s*=\s*(?:"""([\s\S]*?)"""|"([^"]*)")/m);
+      description = description || (descMatch ? String(descMatch[1] || descMatch[2] || '').trim() : '');
+      loaders.push(tomlEntry.includes('neoforge') ? 'neoforge' : 'forge');
+    }
+
+    const mcmod: any = readZipJson(zip, 'mcmod.info');
+    if (mcmod) {
+      const list: any[] = Array.isArray(mcmod) ? mcmod : (Array.isArray(mcmod.modList) ? mcmod.modList : []);
+      if (list.length > 0) {
+        const mod: any = list[0] || {};
+        modId = modId || String(mod.modid || '');
+        name = String(mod.name || name);
+        version = version || String(mod.version || '');
+        description = description || String(mod.description || '');
+        loaders.push('forge');
+      }
+    }
+  } catch {}
+
+  return {
+    name: name.trim() || fallbackName,
+    modId,
+    version: version.trim(),
+    description: description.trim(),
+    loaders: Array.from(new Set(loaders))
+  };
+}
+
+function scanInstalledMods(modsDir: string): InstalledModEntry[] {
+  const entries: InstalledModEntry[] = [];
+  let names: string[];
+  try {
+    names = fs.readdirSync(modsDir);
+  } catch {
+    return entries;
+  }
+  for (const file of names) {
+    if (file.startsWith('.') || !isManagedModFile(file)) continue;
+    const full: string = path.join(modsDir, file);
+    try {
+      const stat: fs.Stats = fs.statSync(full);
+      if (!stat.isFile()) continue;
+      const meta = parseInstalledMod(full, file);
+      entries.push({
+        file,
+        ...meta,
+        enabled: file.toLowerCase().endsWith('.jar'),
+        size: stat.size,
+        modified: stat.mtimeMs
+      });
+    } catch {}
+  }
+  entries.sort((a: InstalledModEntry, b: InstalledModEntry) =>
+    a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }) || a.file.localeCompare(b.file));
+  return entries;
+}
+
+function listInstalledModFiles(modsDir: string): string[] {
+  try {
+    return fs.readdirSync(modsDir).filter((file: string) => !file.startsWith('.') && isManagedModFile(file));
+  } catch {
+    return [];
+  }
+}
+
+function sha1OfModFile(filePath: string): Promise<string> {
+  return new Promise<string>((resolve, reject) => {
+    const hash: any = crypto.createHash('sha1');
+    const stream: fs.ReadStream = fs.createReadStream(filePath);
+    stream.on('data', (chunk: any) => hash.update(chunk));
+    stream.on('end', () => resolve(hash.digest('hex')));
+    stream.on('error', (error: any) => reject(error));
+  });
+}
+
+ipcMain.handle(CHANNELS.modsList, (_, options: any) => {
+  try {
+    const modsDir: string = resolveModsDirectory(options);
+    const mods: InstalledModEntry[] = scanInstalledMods(modsDir);
+    const enabled: number = mods.filter((mod: InstalledModEntry) => mod.enabled).length;
+    const versionId: string = String(options?.versionId || '').trim();
+    const root: string = String(options?.root || '').trim() || GAME_DIR;
+    return {
+      success: true,
+      modsDir,
+      mods,
+      count: mods.length,
+      enabled,
+      disabled: mods.length - enabled,
+      isolated: versionId ? isVersionIsolated(versionId, root) : null
+    };
+  } catch (e: any) {
+    return { success: false, error: e.message, mods: [], count: 0, enabled: 0, disabled: 0 };
+  }
+});
+
+ipcMain.handle(CHANNELS.modsSummary, (_, options: any) => {
+  try {
+    const targets: any[] = Array.isArray(options?.targets) ? options.targets : [];
+    const items: any[] = targets.slice(0, 200).map((target: any) => {
+      const modsDir: string = resolveModsDirectory(target);
+      const files: string[] = listInstalledModFiles(modsDir);
+      return {
+        versionId: String(target?.versionId || ''),
+        root: String(target?.root || ''),
+        dir: String(target?.dir || ''),
+        modsDir,
+        count: files.length,
+        files
+      };
+    });
+    return { success: true, items };
+  } catch (e: any) {
+    return { success: false, error: e.message, items: [] };
+  }
+});
+
+ipcMain.handle(CHANNELS.modsSetEnabled, (_, options: any) => {
+  const file: string = String(options?.file || '');
+  const enabled: boolean = options?.enabled === true;
+  if (!file || path.basename(file) !== file || !isManagedModFile(file)) {
+    return { success: false, error: 'Invalid mod file' };
+  }
+  const modsDir: string = resolveModsDirectory(options);
+  const source: string = path.join(modsDir, file);
+  if (!fs.existsSync(source)) return { success: false, error: 'Mod file not found' };
+  const lower: string = file.toLowerCase();
+  const targetName: string = enabled
+    ? (lower.endsWith('.jar.disabled') ? file.slice(0, -'.disabled'.length) : file)
+    : (lower.endsWith('.jar') ? `${file}.disabled` : file);
+  if (targetName === file) return { success: true, file };
+  const target: string = path.join(modsDir, targetName);
+  if (fs.existsSync(target)) return { success: false, error: `A file named ${targetName} already exists` };
+  try {
+    fs.renameSync(source, target);
+    writeLog(`[模组] ${enabled ? '启用' : '禁用'} ${file} -> ${targetName}`);
+    return { success: true, file: targetName };
+  } catch (e: any) {
+    return { success: false, error: e.message };
+  }
+});
+
+ipcMain.handle(CHANNELS.modsDelete, (_, options: any) => {
+  const file: string = String(options?.file || '');
+  if (!file || path.basename(file) !== file || !isManagedModFile(file)) {
+    return { success: false, error: 'Invalid mod file' };
+  }
+  const modsDir: string = resolveModsDirectory(options);
+  const full: string = path.join(modsDir, file);
+  if (!fs.existsSync(full)) return { success: false, error: 'Mod file not found' };
+  try {
+    fs.unlinkSync(full);
+    writeLog(`[模组] 删除 ${file}`);
+    return { success: true, file };
+  } catch (e: any) {
+    return { success: false, error: e.message };
+  }
+});
+
+ipcMain.handle(CHANNELS.modsInstallFiles, async (_, options: any) => {
+  const modsDir: string = resolveModsDirectory(options);
+  const versionId: string = String(options?.versionId || '').trim();
+  const root: string = String(options?.root || '').trim() || GAME_DIR;
+  const win: BrowserWindow | null = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0] || null;
+  try {
+    const dialogOptions: any = {
+      title: t('ui.install_from_file'),
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Minecraft Mod (*.jar)', extensions: ['jar'] }]
+    };
+    const result: any = win
+      ? await dialog.showOpenDialog(win, dialogOptions)
+      : await dialog.showOpenDialog(dialogOptions);
+    if (result.canceled || !Array.isArray(result.filePaths) || result.filePaths.length === 0) {
+      return { success: false, cancelled: true };
+    }
+    fs.mkdirSync(modsDir, { recursive: true });
+    const installed: string[] = [];
+    const failed: string[] = [];
+    for (const source of result.filePaths as string[]) {
+      const base: string = path.basename(source);
+      if (!base.toLowerCase().endsWith('.jar')) {
+        failed.push(base);
+        continue;
+      }
+      try {
+        const dest: string = path.join(modsDir, base);
+        if (path.resolve(source) !== path.resolve(dest)) fs.copyFileSync(source, dest);
+        const disabledPath: string = `${dest}.disabled`;
+        if (fs.existsSync(disabledPath) && fs.existsSync(dest)) {
+          try { fs.unlinkSync(disabledPath); } catch {}
+        }
+        installed.push(base);
+        writeLog(`[模组] 从文件安装: ${base} -> ${modsDir}`);
+      } catch (e: any) {
+        failed.push(base);
+        writeLog(`[模组] 从文件安装失败: ${base} - ${e.message}`);
+      }
+    }
+    if (installed.length > 0 && versionId) {
+      recordInstanceMods(versionId, installed.map((file: string) => ({ file, source: 'file' })), root);
+    }
+    return {
+      success: failed.length === 0 && installed.length > 0,
+      files: installed,
+      failed,
+      modsDir,
+      error: failed.length > 0 ? `Failed to install: ${failed.join(', ')}` : undefined
+    };
+  } catch (e: any) {
+    return { success: false, error: e.message, modsDir };
+  }
+});
+
+ipcMain.handle(CHANNELS.modsCheckUpdates, async (_, options: any) => {
+  const versionId: string = String(options?.versionId || '').trim();
+  const root: string = String(options?.root || '').trim() || GAME_DIR;
+  if (!versionId) return { success: false, error: 'Missing version ID' };
+  try {
+    const targetInfo: any = describeVersion(versionId, root);
+    const mods: InstalledModEntry[] = scanInstalledMods(targetInfo.modsDir);
+    if (mods.length === 0) return { success: true, results: [], updates: 0, checked: 0, unknown: 0 };
+
+    const hashed: Array<{ mod: InstalledModEntry; sha1: string }> = [];
+    for (let i: number = 0; i < mods.length; i += 8) {
+      const batch: InstalledModEntry[] = mods.slice(i, i + 8);
+      const items = await Promise.all(batch.map(async (mod: InstalledModEntry) => {
+        try {
+          return { mod, sha1: await sha1OfModFile(path.join(targetInfo.modsDir, mod.file)) };
+        } catch {
+          return { mod, sha1: '' };
+        }
+      }));
+      hashed.push(...items);
+    }
+
+    const hashList: string[] = Array.from(new Set(hashed.map((item) => item.sha1).filter((hash: string) => hash)));
+    const remote: Record<string, any> = {};
+    for (let i: number = 0; i < hashList.length; i += 100) {
+      const payload: any = { hashes: hashList.slice(i, i + 100), algorithm: 'sha1' };
+      if (Array.isArray(targetInfo.loaders) && targetInfo.loaders.length > 0) payload.loaders = targetInfo.loaders;
+      if (targetInfo.mcVersion) payload.game_versions = [targetInfo.mcVersion];
+      const response: any = await requestJson(`${MODRINTH_BASE}/version_files/update`, {}, 3, 30000, 'POST', payload);
+      if (response && typeof response === 'object') Object.assign(remote, response);
+    }
+
+    const results = hashed.map(({ mod, sha1 }) => {
+      const latest: any = sha1 ? (remote[sha1] || remote[sha1.toUpperCase()] || null) : null;
+      if (!latest) return { ...mod, sha1, known: false, hasUpdate: false, update: null };
+      const files: any[] = Array.isArray(latest.files) ? latest.files : [];
+      const sameFile: boolean = files.some((file: any) => String(file?.hashes?.sha1 || '').toLowerCase() === sha1);
+      if (sameFile) return { ...mod, sha1, known: true, hasUpdate: false, update: null };
+      const primary: any = files.find((file: any) => file?.primary) || files[0];
+      if (!primary?.filename) return { ...mod, sha1, known: true, hasUpdate: false, update: null };
+      const update: ModUpdateCandidate = {
+        projectId: String(latest.project_id || ''),
+        versionId: String(latest.id || ''),
+        versionNumber: String(latest.version_number || ''),
+        name: String(latest.name || mod.name),
+        fileName: String(primary.filename)
+      };
+      return { ...mod, sha1, known: true, hasUpdate: Boolean(update.projectId && update.versionId), update };
+    });
+
+    const updates: number = results.filter((result: any) => result.hasUpdate).length;
+    const unknown: number = results.filter((result: any) => !result.known).length;
+    writeLog(`[模组] 已检查 ${results.length} 个模组：${updates} 个可更新，${unknown} 个未匹配到 Modrinth`);
+    return { success: true, results, updates, checked: results.length - unknown, unknown };
+  } catch (e: any) {
+    writeLog(`[模组] 检查更新失败: ${e.message}`);
+    return { success: false, error: e.message };
+  }
+});
+
+ipcMain.handle(CHANNELS.modsUpdateInstalled, async (_, options: any) => {
+  const versionId: string = String(options?.versionId || '').trim();
+  const root: string = String(options?.root || '').trim() || GAME_DIR;
+  const file: string = String(options?.file || '');
+  const projectId: string = String(options?.projectId || '').trim();
+  const modVersionId: string = String(options?.modVersionId || '').trim();
+  if (!versionId || !file || path.basename(file) !== file || !isManagedModFile(file)) {
+    return { success: false, error: 'Invalid update request' };
+  }
+  if (!projectId || !modVersionId) return { success: false, error: 'Missing mod update information' };
+
+  try {
+    const targetInfo: any = describeVersion(versionId, root);
+    const modsDir: string = targetInfo.modsDir;
+    const gameVersion: string = String(targetInfo.mcVersion || '');
+    const loader: string = String((targetInfo.loaders || [])[0] || '');
+    const resolved: any = await resolveProjectFile('modrinth', projectId, modVersionId, gameVersion, loader);
+    const newFileName: string = path.basename(resolved.fileName);
+    const oldPath: string = path.join(modsDir, file);
+    const newPath: string = path.join(modsDir, newFileName);
+    const wasDisabled: boolean = file.toLowerCase().endsWith('.jar.disabled');
+    let backupPath: string = '';
+
+    if (!wasDisabled && file.toLowerCase() === newFileName.toLowerCase() && fs.existsSync(oldPath)) {
+      backupPath = `${oldPath}.gpcl-update-backup`;
+      try {
+        if (fs.existsSync(backupPath)) fs.unlinkSync(backupPath);
+        fs.renameSync(oldPath, backupPath);
+      } catch (e: any) {
+        return { success: false, error: e.message };
+      }
+    }
+
+    if (path.resolve(newPath) !== path.resolve(oldPath) && fs.existsSync(newPath)) {
+      try { fs.unlinkSync(newPath); } catch {}
+    }
+
+    let result: any;
+    try {
+      result = await installProjectTo('modrinth', 'mod', projectId, modVersionId, gameVersion, loader, modsDir);
+    } catch (error: any) {
+      if (backupPath && fs.existsSync(backupPath) && !fs.existsSync(oldPath)) {
+        try { fs.renameSync(backupPath, oldPath); } catch {}
+      }
+      return { success: false, error: error?.message || String(error) };
+    }
+
+    let finalFile: string = newFileName;
+    const disabledPath: string = `${newPath}.disabled`;
+    if (wasDisabled) {
+      if (fs.existsSync(newPath)) {
+        try {
+          if (fs.existsSync(disabledPath)) fs.unlinkSync(disabledPath);
+          fs.renameSync(newPath, disabledPath);
+        } catch {}
+      }
+      if (fs.existsSync(disabledPath)) finalFile = path.basename(disabledPath);
+      if (fs.existsSync(oldPath) && path.resolve(oldPath) !== path.resolve(path.join(modsDir, finalFile))) {
+        try { fs.unlinkSync(oldPath); } catch {}
+      }
+    } else {
+      if (fs.existsSync(oldPath) && path.resolve(oldPath) !== path.resolve(newPath)) {
+        try { fs.unlinkSync(oldPath); } catch {}
+      }
+      if (backupPath && fs.existsSync(backupPath)) {
+        try { fs.unlinkSync(backupPath); } catch {}
+      }
+    }
+
+    recordInstanceMods(versionId, (result.files || []).map((installedFile: string) => ({ file: installedFile, source: 'modrinth' })), root);
+    writeLog(`[模组] 更新 ${file} -> ${finalFile}`);
+    return { success: true, files: result.files, skipped: result.skipped, newFile: finalFile, modsDir };
+  } catch (e: any) {
+    writeLog(`[模组] 更新失败: ${e.message}`);
+    return { success: false, error: e.message };
+  }
+});

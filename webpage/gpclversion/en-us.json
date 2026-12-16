@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.10.2",
-  "updated": "2026-12-05",
+  "latest": "1.11.0",
+  "updated": "2026-12-16",
   "versions": [
+    {
+      "version": "1.11.0",
+      "anchor": "v1-11-0",
+      "date": "2026-12-16",
+      "title": "External sign-in and installed mod management",
+      "log": [
+        "Added external sign-in (Authlib-Injector / Yggdrasil): switch to External on the login page, enter the auth server URL and your account, and the token is refreshed automatically before launch.",
+        "External account credentials stay on your computer; they are encrypted when the system supports it, and the password is never written to disk when it does not.",
+        "Added a Mod management panel in version settings to view, enable, disable, and delete installed mods, or install one from a local file.",
+        "Installed mods can be checked for updates and updated one by one or all at once, keeping each mod's disabled state.",
+        "Installing a mod now warns when the version already has a mod with the same name and asks before replacing it.",
+        "Added game file verification and repair: checks the client, libraries, assets, and extracted natives against the version manifest and only downloads missing or damaged files again.",
+        "The launch animation now follows real launch stages and shows actual download progress while Java is being downloaded, instead of a random progress bar.",
+        "The startup screen no longer waits a fixed 2 seconds; it opens the main window as soon as everything is ready, with a cleaner centered card design."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-Setup.exe",
+        "file": "GPCL-1.11.0-Setup.exe",
+        "size": "91.0 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-1.11.0-linux-x64.tar.gz",
+      "linuxSha256": "44096351900a52365ad020b4846d14af5cf22c92faad3cb55b76b1f37fb21238",
+      "linuxSize": "100.9 MB"
+    },
     {
       "version": "1.10.2",
       "anchor": "v1-10-2",
