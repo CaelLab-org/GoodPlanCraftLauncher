@@ -45,6 +45,7 @@ import './nav';
 import './player';
 import './session';
 import './settings';
+import './stats';
 import './update';
 import './versions';
 import './avatar';

@@ -60,6 +60,10 @@ export interface GPCLApi {
   getAppVersion(): Promise<string>;
   openExternal(url: string): Promise<{ success: boolean }>;
   openFolder(folderPath: string): Promise<{ success: boolean; error?: string }>;
+  getStats(): Promise<any>;
+  clearStats(): Promise<{ success: boolean; error?: string }>;
+  ackStatsNotifications(payload: { achievementIds?: string[]; backfill?: boolean }): Promise<{ success: boolean }>;
+  onStatsChanged(callback: () => void): () => void;
   getSettings(): Promise<AppSettings>;
   saveSettings(settings: AppSettings): Promise<void>;
   resetSettings(): Promise<{ success: boolean; settings: AppSettings }>;
@@ -145,6 +149,7 @@ export interface GeneralSettings {
   /** 'auto' 跟随系统，其余为语言代码 */
   language: string;
   welcomeSeen?: boolean;
+  showExternalLogin?: boolean;
 }
 
 export interface GameSettings {
@@ -228,12 +233,20 @@ export interface AdvancedSettings {
   developerMode: boolean;
 }
 
+export interface StatsSettings {
+  record: boolean;
+  display: string;
+  achievementNotify: boolean;
+  achievementSound: boolean;
+}
+
 export interface AppSettings {
   general: GeneralSettings;
   game: GameSettings;
   appearance: AppearanceSettings;
   download: DownloadSettings;
   advanced: AdvancedSettings;
+  stats: StatsSettings;
 }
 
 // ========== 游戏相关类型 ==========

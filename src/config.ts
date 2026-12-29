@@ -90,7 +90,8 @@ let firstRun: boolean = false;
 export const DEFAULT_SETTINGS = {
   general: {
     language: 'auto',
-    welcomeSeen: false
+    welcomeSeen: false,
+    showExternalLogin: false
   },
   game: {
     memory: 'auto',
@@ -146,6 +147,12 @@ export const DEFAULT_SETTINGS = {
     logRetentionValue: 7,
     logRetentionUnit: 'day',
     developerMode: false
+  },
+  stats: {
+    record: true,
+    display: 'low',
+    achievementNotify: true,
+    achievementSound: true
   }
 };
 

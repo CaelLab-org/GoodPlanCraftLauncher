@@ -24,6 +24,7 @@ import { t } from './i18n';
 import { downloadAndInstallJava, ensureJavaRuntime, findJavaExecutableInDir, findSystemJava, getJavaVersionFromVersionData } from './java';
 import { CLASSPATH_SEPARATOR, IS_WINDOWS, JAVA_BIN_NAME, JAVA_UI_BIN_NAME, matchesLibraryRules as checkLibraryRules, nativesClassifier } from './platform';
 import { mainWindow, trimWorkingSets } from './shell';
+import { statsSessionEnd, statsSessionStart } from './stats';
 // __IMPORTS_END__
 
 export let launchCancelFlag: boolean = false;
@@ -1248,6 +1249,7 @@ ipcMain.handle(CHANNELS.launchMinecraft, async (_, opt: any) => {
       }
     };
     gameSessions.set(session.pid, session);
+    statsSessionStart(session.pid, session.rootDir, session.versionId, session.startedAt, session.gameDir);
     setActiveSession(session);
     gameSessionActive = true;
     currentGameLog = '';
@@ -1311,6 +1313,7 @@ ipcMain.handle(CHANNELS.launchMinecraft, async (_, opt: any) => {
         writeLog('[启动] 该进程已不归本次启动跟踪，跳过退出处理');
         return;
       }
+      statsSessionEnd(proc.pid, session.startedAt, Date.now());
 
       // 崩溃判定用这个进程自己的信息（面板可能已经切到另一个游戏了）
       const crash: { crashReport: string | null; reason: string } | null =

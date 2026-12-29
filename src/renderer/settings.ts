@@ -127,7 +127,8 @@ export async function loadSettings(): Promise<any> {
     console.error('加载设置失败:', e);
     return {
       general: {
-        language: 'auto'
+        language: 'auto',
+        showExternalLogin: false
       },
       game: {
         memory: 'auto',
@@ -175,6 +176,12 @@ export async function loadSettings(): Promise<any> {
         logRetentionValue: 7,
         logRetentionUnit: 'day',
         developerMode: false
+      },
+      stats: {
+        record: true,
+        display: 'low',
+        achievementNotify: true,
+        achievementSound: true
       }
     };
   }

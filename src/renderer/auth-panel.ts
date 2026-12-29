@@ -31,6 +31,7 @@ interface SkinInfo {
 const authMicrosoftBtn: HTMLElement | null = document.getElementById('auth-microsoft');
 const authExternalBtn: HTMLElement | null = document.getElementById('auth-external');
 const authOfflineBtn: HTMLElement | null = document.getElementById('auth-offline');
+const showExternalLoginToggle: HTMLInputElement | null = document.getElementById('show-external-login') as HTMLInputElement | null;
 const usernameGroup: HTMLElement | null = document.getElementById('username-input-group');
 const panel: HTMLElement | null = document.getElementById('auth-ms-panel');
 const signedOutState: HTMLElement | null = document.getElementById('auth-ms-signed-out');
@@ -74,6 +75,7 @@ let mcBindRowOpen: boolean = false;
 let mcBinding: boolean = false;
 // CaelLabMinecraft 集成开关（设置页）：关着时绑定入口整个不显示
 let caellabIntegration: boolean = false;
+let showExternalLogin: boolean = false;
 let accounts: AccountInfo[] = [];
 const headCache: Map<string, SkinInfo> = new Map();
 
@@ -189,7 +191,9 @@ function render(): void {
   const signedIn: boolean = Boolean(msAuthData);
   const externalSignedIn: boolean = Boolean(externalAuthData);
 
+  const showExternal: boolean = showExternalLogin || external || Boolean(externalAuthData);
   authMicrosoftBtn?.classList.toggle('auth-tab-active', microsoft);
+  authExternalBtn?.classList.toggle('hidden', !showExternal);
   authExternalBtn?.classList.toggle('auth-tab-active', external);
   authOfflineBtn?.classList.toggle('auth-tab-active', !microsoft && !external);
 
@@ -477,15 +481,11 @@ function goOffline(): void {
     signingIn = false;
     cancelSignIn();
   }
-  const wasSignedIn: boolean = authMode === 'microsoft' && Boolean(msAuthData);
-  if (authMode === 'microsoft' && msAuthData) signOut(false);
+  if (authMode === 'offline') return;
   setAuthMode('offline');
   rememberAuthMode('offline');
   showAccountSkin(null);
   render();
-  if (wasSignedIn) {
-    showToast('ui.signed_out', t('ui.switched_to_offline_mode'), 'info');
-  }
   void restoreOfflineName();
 }
 
@@ -605,13 +605,30 @@ mcBindInput?.addEventListener('keydown', (event: KeyboardEvent) => {
   }
 });
 
-async function refreshCaellabIntegration(): Promise<void> {
+async function refreshAuthSettings(): Promise<void> {
   try {
     const settings: any = await loadSettings();
     caellabIntegration = settings?.game?.caellabIntegration === true;
+    showExternalLogin = settings?.general?.showExternalLogin === true;
+    if (showExternalLoginToggle) showExternalLoginToggle.checked = showExternalLogin;
   } catch {
     caellabIntegration = false;
   }
+}
+
+if (showExternalLoginToggle) {
+  showExternalLoginToggle.addEventListener('change', () => {
+    showExternalLogin = showExternalLoginToggle.checked;
+    render();
+    void (async () => {
+      try {
+        const settings: any = await loadSettings();
+        settings.general = settings.general || {};
+        settings.general.showExternalLogin = showExternalLogin;
+        await window.gpcl.saveSettings(settings);
+      } catch {}
+    })();
+  });
 }
 
 // 启动前校验发现 refresh_token 也失效了：回到未登录卡片，别继续显示「已登录」
@@ -623,7 +640,7 @@ window.addEventListener('gpcl-auth-expired', () => {
 });
 
 window.addEventListener('gpcl-caellab-integration-changed', () => {
-  void refreshCaellabIntegration().then(render);
+  void refreshAuthSettings().then(render);
 });
 
 // 这个监听只在模块加载时注册一次；preload 的 removeAllListeners 别清它
@@ -658,7 +675,7 @@ if (window.gpcl && window.gpcl.onMicrosoftAuthResult) {
 }
 
 (async function initAuthPanel(): Promise<void> {
-  await refreshCaellabIntegration();
+  await refreshAuthSettings();
   render();
   try {
     const stored: any = await window.gpcl.getMicrosoftAuth();

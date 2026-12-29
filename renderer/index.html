@@ -109,7 +109,7 @@
               <button id="auth-microsoft" class="auth-tab" type="button">
                 <span class="auth-label"><span class="icon icon-diamond"></span> <span data-i18n="ui.microsoft">Microsoft</span></span>
               </button>
-              <button id="auth-external" class="auth-tab" type="button">
+              <button id="auth-external" class="auth-tab hidden" type="button">
                 <span class="auth-label"><span class="icon icon-globe"></span> <span data-i18n="ui.external">External</span></span>
               </button>
               <button id="auth-offline" class="auth-tab auth-tab-active" type="button">
@@ -227,6 +227,26 @@
               </button>
               <button id="version-select" class="footer-btn">
                 <span class="footer-text" data-i18n="ui.select_version">Select version</span>
+              </button>
+            </div>
+
+            <div id="home-stats" class="home-stats hidden">
+              <button id="home-stats-line" class="home-stats-line hidden" type="button">
+                <span id="home-stats-line-text" class="home-stats-line-text"></span>
+                <span class="home-stats-arrow icon icon-arrow-left"></span>
+              </button>
+              <button id="home-stats-card" class="home-stats-card hidden" type="button">
+                <span class="home-stats-card-head">
+                  <span class="home-stats-card-title" data-i18n="ui.stats_title">Playtime</span>
+                  <span class="home-stats-arrow icon icon-arrow-left"></span>
+                </span>
+                <span id="home-stats-card-total" class="home-stats-card-total"></span>
+                <span class="home-stats-card-sub">
+                  <span id="home-stats-card-today" class="home-stats-card-subitem"></span>
+                  <span id="home-stats-card-week" class="home-stats-card-subitem"></span>
+                </span>
+                <span id="home-stats-card-heat" class="home-stats-heat"></span>
+                <span id="home-stats-card-top" class="home-stats-top hidden"></span>
               </button>
             </div>
           </div>
@@ -1102,6 +1122,98 @@
                       </div>
                     </div>
                   </div>
+
+                  <div class="setting-card setting-card--group" id="stats-settings-card">
+                    <div class="setting-card-head">
+                      <span class="setting-card-icon"><span class="icon icon-star"></span></span>
+                      <div>
+                        <div class="setting-card-title" data-i18n="ui.stats_settings_title">Playtime</div>
+                        <div class="setting-card-desc" data-i18n="ui.stats_settings_desc">Sessions and achievements stay on this computer and are never uploaded.</div>
+                      </div>
+                    </div>
+
+                    <div class="setting-row">
+                      <div class="setting-left">
+                        <div class="setting-label" data-i18n="ui.stats_record">Record playtime</div>
+                        <div class="setting-desc" data-i18n="ui.stats_record_desc">Start and end times, instance and duration are saved locally.</div>
+                      </div>
+                      <div class="setting-control">
+                        <label class="switch">
+                          <input type="checkbox" id="stats-record-toggle" checked>
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="setting-row">
+                      <div class="setting-left">
+                        <div class="setting-label" data-i18n="ui.stats_display">Show on the home page</div>
+                        <div class="setting-desc" data-i18n="ui.stats_display_desc">Low only adds one line; Medium and High add a card with the last two weeks.</div>
+                      </div>
+                      <div class="setting-control">
+                        <div class="custom-select" data-select-id="settings-stats-display">
+                          <div class="custom-select-trigger">
+                            <span class="custom-select-value" data-i18n="ui.stats_display_low">Low</span>
+                            <span class="custom-select-arrow icon icon-chevron"></span>
+                          </div>
+                          <div class="custom-select-dropdown">
+                            <div class="custom-select-option" data-value="off" data-i18n="ui.stats_display_off">Off</div>
+                            <div class="custom-select-option selected" data-value="low" data-i18n="ui.stats_display_low">Low</div>
+                            <div class="custom-select-option" data-value="medium" data-i18n="ui.stats_display_medium">Medium</div>
+                            <div class="custom-select-option" data-value="high" data-i18n="ui.stats_display_high">High</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="setting-row">
+                      <div class="setting-left">
+                        <div class="setting-label" data-i18n="ui.stats_achievement_notify">Achievement alerts</div>
+                        <div class="setting-desc" data-i18n="ui.stats_achievement_notify_desc">Show a card in the launcher when an achievement unlocks.</div>
+                      </div>
+                      <div class="setting-control">
+                        <label class="switch">
+                          <input type="checkbox" id="stats-notify-toggle" checked>
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="setting-row">
+                      <div class="setting-left">
+                        <div class="setting-label" data-i18n="ui.stats_achievement_sound">Achievement sound</div>
+                        <div class="setting-desc" data-i18n="ui.stats_achievement_sound_desc">Play a soft chime when an achievement unlocks.</div>
+                      </div>
+                      <div class="setting-control">
+                        <label class="switch">
+                          <input type="checkbox" id="stats-sound-toggle" checked>
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="setting-row">
+                      <div class="setting-left">
+                        <div class="setting-label" data-i18n="ui.stats_open_page">Statistics page</div>
+                        <div class="setting-desc" data-i18n="ui.stats_open_page_desc">Full totals, the calendar, instance and save rankings, and achievements.</div>
+                      </div>
+                      <div class="setting-control">
+                        <button id="stats-open-button" class="setting-btn" type="button" data-i18n="ui.stats_open">View statistics</button>
+                      </div>
+                    </div>
+
+                    <div class="setting-row">
+                      <div class="setting-left">
+                        <div class="setting-label" data-i18n="ui.stats_clear">Clear statistics</div>
+                        <div class="setting-desc" data-i18n="ui.stats_clear_desc">Deletes recorded sessions and unlocked achievements. Saves and logs are left alone.</div>
+                      </div>
+                      <div class="setting-control">
+                        <button id="stats-clear-button" class="setting-btn stats-clear-btn" type="button" data-i18n="ui.stats_clear_button">Clear…</button>
+                      </div>
+                    </div>
+
+                    <div class="setting-hint" data-i18n="ui.stats_settings_note">Everything is stored locally and nothing is sent anywhere.</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1728,6 +1840,29 @@
                       </div>
                     </div>
                   </div>
+
+                  <div class="setting-card setting-card--group">
+                    <div class="setting-card-head">
+                      <span class="setting-card-icon"><span class="icon icon-globe"></span></span>
+                      <div>
+                        <div class="setting-card-title" data-i18n="ui.external_sign_in_settings">External sign-in</div>
+                        <div class="setting-card-desc" data-i18n="ui.external_sign_in_settings_desc">For Authlib-Injector / Yggdrasil accounts. Hidden by default.</div>
+                      </div>
+                    </div>
+
+                    <div class="setting-row">
+                      <div class="setting-left">
+                        <div class="setting-label" data-i18n="ui.show_external_sign_in">Show external sign-in</div>
+                        <div class="setting-desc" data-i18n="ui.show_external_sign_in_desc">Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.</div>
+                      </div>
+                      <div class="setting-control">
+                        <label class="switch">
+                          <input type="checkbox" id="show-external-login">
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1843,6 +1978,61 @@
       </div>
     </main>
   </div>
+
+  <div id="stats-overlay" class="stats-overlay hidden">
+    <div class="stats-page">
+      <div class="stats-header">
+        <button id="stats-back" class="stats-back" type="button" data-i18n-aria-label="ui.stats_back" aria-label="Back">
+          <span class="icon icon-arrow-left"></span>
+        </button>
+        <div class="stats-heading">
+          <h1 class="stats-title" data-i18n="ui.stats_title">Playtime</h1>
+          <div id="stats-recording-note" class="stats-recording-note hidden" data-i18n="ui.stats_recording_off">Recording is off. Showing the data recorded so far.</div>
+        </div>
+        <div class="stats-tabs">
+          <button id="stats-tab-overview" class="stats-tab active" type="button" data-i18n="ui.stats_overview">Overview</button>
+          <button id="stats-tab-achievements" class="stats-tab" type="button" data-i18n="ui.stats_achievements">Achievements</button>
+        </div>
+      </div>
+
+      <div id="stats-overview" class="stats-section">
+        <div id="stats-summary" class="stats-summary"></div>
+        <div id="stats-today-cards" class="stats-stat-cards"></div>
+        <div class="stats-panel">
+          <div class="stats-panel-head">
+            <h2 class="stats-panel-title" data-i18n="ui.stats_calendar">Calendar</h2>
+            <div id="stats-calendar-nav" class="stats-calendar-nav"></div>
+          </div>
+          <div id="stats-calendar" class="stats-calendar"></div>
+          <div id="stats-calendar-detail" class="stats-calendar-detail"></div>
+        </div>
+        <div class="stats-panel">
+          <div class="stats-panel-head">
+            <h2 class="stats-panel-title" data-i18n="ui.stats_instances">Instances</h2>
+            <span class="stats-panel-note" data-i18n="ui.stats_instances_note">Total playtime recorded for each instance.</span>
+          </div>
+          <div id="stats-instance-list" class="stats-rank-list"></div>
+          <button id="stats-instances-more" class="stats-more hidden" type="button"></button>
+        </div>
+        <div class="stats-panel">
+          <div class="stats-panel-head">
+            <h2 class="stats-panel-title" data-i18n="ui.stats_saves">Saves</h2>
+          </div>
+          <div id="stats-save-list" class="stats-rank-list"></div>
+          <button id="stats-saves-more" class="stats-more hidden" type="button"></button>
+          <p class="stats-note" data-i18n="ui.stats_save_note">Save time comes from the game's own statistics. It is cumulative and has no daily breakdown.</p>
+        </div>
+        <p class="stats-note" data-i18n="ui.stats_data_note">Playtime is recorded per launcher session and includes loading and idle time.</p>
+      </div>
+
+      <div id="stats-achievements-section" class="stats-section hidden">
+        <div id="stats-achievement-head" class="stats-achievement-head"></div>
+        <div id="stats-achievement-grid" class="stats-achievement-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="achievement-stack" class="achievement-stack" aria-live="polite"></div>
 
   <div id="dialog-overlay" class="dialog-overlay hidden">
     <div class="dialog-box">

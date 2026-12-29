@@ -20,6 +20,7 @@ import { startAutoMemoryManager } from './memory';
 import { createGPCLShortcut, createWindow, mainWindow, openExternalSafe } from './shell';
 import { initUpdateState, installPendingUpdateOnRestart } from './update';
 import { isDeveloperMode, setIsDeveloperMode } from './state';
+import { initStats } from './stats';
 
 import './auth';
 import './download';
@@ -38,6 +39,7 @@ process.stderr.setDefaultEncoding('utf8');
 
 app.commandLine.appendSwitch('js-flags', '--compile-hints-always');
 app.commandLine.appendSwitch('disk-cache-size', '134217728');
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 // 校园网 / 公司网的代理认证：Electron 默认直接取消，用户只会看到“下载失败”，
 // 至少要说清楚是网络在要账号，而不是启动器坏了。
@@ -126,6 +128,7 @@ setBaseDir(app.getPath('userData'));
   initPaths();
   initLanguage();
   initGameDirFromSettings();
+  initStats();
   initUpdateState();
   cleanupExpiredLogs();
   

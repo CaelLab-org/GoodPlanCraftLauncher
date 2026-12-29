@@ -118,6 +118,14 @@ const gpclApi: GPCLApi = {
   openExternal: (url: string) => ipcRenderer.invoke(CHANNELS.openExternal, url),
   openFolder: (folderPath: string) => ipcRenderer.invoke(CHANNELS.openFolder, folderPath),
 
+  getStats: () => ipcRenderer.invoke(CHANNELS.statsGet),
+  clearStats: () => ipcRenderer.invoke(CHANNELS.statsClear),
+  ackStatsNotifications: (payload) => ipcRenderer.invoke(CHANNELS.statsAck, payload),
+  onStatsChanged: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on(CHANNELS.statsChanged, listener);
+    return () => ipcRenderer.removeListener(CHANNELS.statsChanged, listener);
+  },
   getSettings: () => ipcRenderer.invoke(CHANNELS.getSettings),
   saveSettings: (settings) => ipcRenderer.invoke(CHANNELS.saveSettings, settings),
   resetSettings: () => ipcRenderer.invoke(CHANNELS.resetSettings),
