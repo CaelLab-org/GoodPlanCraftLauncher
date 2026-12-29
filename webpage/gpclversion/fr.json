@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.11.0",
-  "updated": "2026-12-16",
+  "latest": "2.0.0",
+  "updated": "2026-12-29",
   "versions": [
+    {
+      "version": "2.0.0",
+      "anchor": "v2-0-0",
+      "date": "2026-12-29",
+      "title": "Moteur React et statistiques de jeu locales",
+      "log": [
+        "L'interface du lanceur utilise désormais React. Dans les paramètres avancés, vous pouvez basculer entre React (nouveau) et l'ancien moteur Web ; un redémarrage est nécessaire.",
+        "Nouveau logo P3, mis à jour sur l'icône du lanceur, l'écran de démarrage, l'installateur et le site.",
+        "Animation de lancement repensée : clé, bloc, café et autres icônes suivent les étapes réelles, sans barre de progression ni pourcentage.",
+        "Statistiques de jeu locales : lancements, temps de jeu, séries, calendrier et classements par instance et sauvegarde ; les données restent sur cet ordinateur.",
+        "Huit succès locaux avec notification et son au déblocage, désactivables dans les paramètres.",
+        "La connexion externe est masquée par défaut ; activez-la dans les paramètres si besoin. Les comptes externes connectés restent visibles.",
+        "L'écran de démarrage comporte des particules qui montent lentement, assorties au nouveau logo.",
+        "Correction des téléchargements en double et des écrasements lorsque plusieurs ressources pointent vers le même fichier ; les téléchargements sont plus stables."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-Setup.exe",
+        "file": "GPCL-2.0.0-Setup.exe",
+        "size": "90.8 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-linux-x64.tar.gz",
+      "linuxSha256": "f602a8e71bf3586566667e81a8c8c752002eb5325566a08203532bbdfe3eb278",
+      "linuxSize": "102.1 MB"
+    },
     {
       "version": "1.11.0",
       "anchor": "v1-11-0",

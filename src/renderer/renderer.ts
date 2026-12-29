@@ -323,6 +323,29 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
   const customMirrorContainerEl: HTMLElement | null = document.getElementById('custom-java-mirror-container');
   const customMirrorUrlEl: HTMLInputElement | null = document.getElementById('custom-java-mirror-url') as HTMLInputElement | null;
 
+  initCustomSelect('settings-renderer', async (value: string): Promise<void> => {
+    const settings = await loadSettings();
+    const current: string = settings.advanced?.renderer === 'web' ? 'web' : 'react';
+    if (value === current) return;
+    const confirmed: boolean = await showDialog({
+      type: 'confirm',
+      title: t('ui.how_should_gpcl_render'),
+      message: t('ui.restart_to_switch_renderer')
+    });
+    if (!confirmed) {
+      setCustomSelectValue('settings-renderer', current);
+      return;
+    }
+    settings.advanced.renderer = value;
+    await window.gpcl.saveSettings(settings);
+    if (window.gpcl && window.gpcl.restartApp) {
+      await window.gpcl.restartApp();
+    } else {
+      showToast('ui.restart_failed', t('ui.could_not_restart_automatically_please_restart_gpcl_manually'), 'error');
+      setCustomSelectValue('settings-renderer', current);
+    }
+  });
+
   initCustomSelect('settings-window-mode', async (value: string): Promise<void> => {
     const settings = await loadSettings();
     if (!settings.game) settings.game = {} as any;
@@ -579,6 +602,7 @@ if (launchBtn) launchBtn.addEventListener('click', launchGame);
     const settings = await loadSettings();
 
     setCustomSelectValue('settings-window-mode', settings.game?.windowMode || 'windowed');
+    setCustomSelectValue('settings-renderer', settings.advanced?.renderer === 'web' ? 'web' : 'react');
 
     const windowTitleSync: HTMLInputElement | null = document.getElementById('settings-window-title') as HTMLInputElement | null;
     if (windowTitleSync) {

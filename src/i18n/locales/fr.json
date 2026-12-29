@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "Comment GPCL doit-il s’afficher ?",
+  "ui.restart_after_switching_the_renderer": "GPCL doit être redémarré après le changement",
+  "ui.restart_to_switch_renderer": "GPCL doit être redémarré pour appliquer la modification. Redémarrer maintenant ?",
+  "ui.react_new": "React (nouveau)",
+  "ui.web_legacy": "Web (ancienne version)",
+  "ui.whats_new_2_0_0_title": "Moteur React et statistiques de jeu locales",
+  "ui.whats_new_2_0_0_log_1": "L'interface du lanceur utilise désormais React. Dans les paramètres avancés, vous pouvez basculer entre React (nouveau) et l'ancien moteur Web ; un redémarrage est nécessaire.",
+  "ui.whats_new_2_0_0_log_2": "Nouveau logo P3, mis à jour sur l'icône du lanceur, l'écran de démarrage, l'installateur et le site.",
+  "ui.whats_new_2_0_0_log_3": "Animation de lancement repensée : clé, bloc, café et autres icônes suivent les étapes réelles, sans barre de progression ni pourcentage.",
+  "ui.whats_new_2_0_0_log_4": "Statistiques de jeu locales : lancements, temps de jeu, séries, calendrier et classements par instance et sauvegarde ; les données restent sur cet ordinateur.",
+  "ui.whats_new_2_0_0_log_5": "Huit succès locaux avec notification et son au déblocage, désactivables dans les paramètres.",
+  "ui.whats_new_2_0_0_log_6": "La connexion externe est masquée par défaut ; activez-la dans les paramètres si besoin. Les comptes externes connectés restent visibles.",
+  "ui.whats_new_2_0_0_log_7": "L'écran de démarrage comporte des particules qui montent lentement, assorties au nouveau logo.",
+  "ui.whats_new_2_0_0_log_8": "Correction des téléchargements en double et des écrasements lorsque plusieurs ressources pointent vers le même fichier ; les téléchargements sont plus stables."
 }

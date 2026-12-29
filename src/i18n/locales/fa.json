@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "GPCL چگونه نمایش داده شود؟",
+  "ui.restart_after_switching_the_renderer": "پس از جابه‌جایی، GPCL باید راه‌اندازی مجدد شود",
+  "ui.restart_to_switch_renderer": "برای اعمال تغییر، GPCL باید راه‌اندازی مجدد شود. اکنون راه‌اندازی مجدد شود؟",
+  "ui.react_new": "React (جدید)",
+  "ui.web_legacy": "Web (قدیمی)",
+  "ui.whats_new_2_0_0_title": "رندرر React و آمار محلی بازی",
+  "ui.whats_new_2_0_0_log_1": "رابط راه‌انداز به React منتقل شد. در تنظیمات پیشرفته می‌توانید بین React (جدید) و رندرر قدیمی Web جابه‌جا شوید؛ برای اعمال، راه‌انداز را دوباره اجرا کنید.",
+  "ui.whats_new_2_0_0_log_2": "نشان جدید P3: در آیکون راه‌انداز، صفحه شروع، نصب‌کننده و وب‌سایت به‌روزرسانی شد.",
+  "ui.whats_new_2_0_0_log_3": "انیمیشن شروع بازطراحی شد: آیکون‌های مرحله مانند کلید، بلوک و قهوه مراحل واقعی را نشان می‌دهند؛ نوار پیشرفت و درصد حذف شد.",
+  "ui.whats_new_2_0_0_log_4": "آمار محلی بازی اضافه شد: تعداد اجرا، مدت بازی، زنجیره روزها، تقویم و رتبه‌بندی نمونه‌ها و ذخیره‌ها؛ داده‌ها فقط روی همین رایانه می‌ماند.",
+  "ui.whats_new_2_0_0_log_5": "هشت دستاورد محلی با اعلان و صدا هنگام باز شدن اضافه شد؛ هر دو در تنظیمات قابل خاموش کردن هستند.",
+  "ui.whats_new_2_0_0_log_6": "ورود خارجی به‌طور پیش‌فرض پنهان است؛ در صورت نیاز از تنظیمات فعالش کنید. حساب‌های خارجی واردشده همچنان دیده می‌شوند.",
+  "ui.whats_new_2_0_0_log_7": "صفحه شروع ذراتی دارد که آرام بالا می‌روند و با نشان جدید هماهنگ‌اند.",
+  "ui.whats_new_2_0_0_log_8": "مشکل بارگیری تکراری و بازنویسی فایل هنگام اشاره چند منبع به یک فایل برطرف شد؛ بارگیری‌ها پایدارترند."
 }

@@ -43,6 +43,13 @@ export function openExternalSafe(url: string): boolean {
 }
 
 
+function shouldUseReactRenderer(): boolean {
+  const forced: string | undefined = process.argv.find((arg: string) => arg.startsWith('--ui='));
+  const value: string = forced ? forced.slice('--ui='.length) : String(loadSettings().advanced?.renderer || 'react');
+  return value !== 'web' && value !== 'old';
+}
+
+
 export function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1000,
@@ -72,7 +79,7 @@ export function createWindow(): void {
   mainWindow.setMenuBarVisibility(false);
   mainWindow.setAutoHideMenuBar(true);
 
-  mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  mainWindow.loadFile(path.join(__dirname, 'renderer', shouldUseReactRenderer() ? 'app.html' : 'index.html'));
 
   const sendWindowState = (): void => {
     if (!mainWindow) return;

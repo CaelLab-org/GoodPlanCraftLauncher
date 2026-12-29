@@ -175,7 +175,8 @@ export async function loadSettings(): Promise<any> {
         autoClearLogs: true,
         logRetentionValue: 7,
         logRetentionUnit: 'day',
-        developerMode: false
+        developerMode: false,
+        renderer: 'react'
       },
       stats: {
         record: true,

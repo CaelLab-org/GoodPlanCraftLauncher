@@ -957,7 +957,15 @@ setProgressStage(t('ui.preparing_download'));
 
     setProgressStage(t('ui.preparing_files'));
     const toDownload: any[] = [];
+    const queuedDestinations: Set<string> = new Set();
     let totalBytes: number = 0;
+    const addDownload = (item: any): void => {
+      // 多个资源名可以指向同一个哈希，目标路径相同；只排一次，否则会抢着写同一个 .part 文件
+      if (queuedDestinations.has(item.dest)) return;
+      queuedDestinations.add(item.dest);
+      totalBytes += Number(item.size) || 0;
+      toDownload.push(item);
+    };
 
     for (const [name, obj] of Object.entries(assetIndexData.objects) as [string, any][]) {
       const hash: string = obj.hash;
@@ -966,8 +974,7 @@ setProgressStage(t('ui.preparing_download'));
       if (!fs.existsSync(assetPath)) {
         const assetUrl: string = `https://resources.download.minecraft.net/${prefix}/${hash}`;
         const size: number = Number(obj.size) || 0;
-        totalBytes += size;
-        toDownload.push({
+        addDownload({
           url: assetUrl,
           sources: buildSourceUrls(assetUrl, fileSourcePolicy),
           dest: assetPath,
@@ -986,8 +993,7 @@ setProgressStage(t('ui.preparing_download'));
         const libPath: string = path.join(GAME_DIR, 'libraries', lib.downloads.artifact.path);
         if (!fs.existsSync(libPath)) {
           const size: number = Number(lib.downloads.artifact.size) || 0;
-          totalBytes += size;
-          toDownload.push({
+          addDownload({
             url: lib.downloads.artifact.url,
             sources: buildSourceUrls(lib.downloads.artifact.url, fileSourcePolicy),
             dest: libPath,
@@ -1003,8 +1009,7 @@ setProgressStage(t('ui.preparing_download'));
             const libPath: string = path.join(GAME_DIR, 'libraries', info.path);
             if (!fs.existsSync(libPath)) {
               const size: number = Number(info.size) || 0;
-              totalBytes += size;
-              toDownload.push({
+              addDownload({
                 url: info.url,
                 sources: buildSourceUrls(info.url, fileSourcePolicy),
                 dest: libPath,
@@ -1718,16 +1723,20 @@ function buildVersionCheckEntries(versionId: string, rootDir: string, resolved: 
 
 function buildAssetCheckEntries(assetIndexData: any, rootDir: string): VersionFileCheckEntry[] {
   const entries: VersionFileCheckEntry[] = [];
+  const seenPaths: Set<string> = new Set();
   const objects: Record<string, any> = assetIndexData?.objects || {};
   for (const [name, obj] of Object.entries(objects) as [string, any][]) {
     const hash: string = String(obj?.hash || '');
     if (!/^[a-f0-9]{40}$/i.test(hash)) continue;
     const prefix: string = hash.substring(0, 2);
+    const destPath: string = path.join(rootDir, 'assets', 'objects', prefix, hash);
+    if (seenPaths.has(destPath)) continue;
+    seenPaths.add(destPath);
     const url: string = `https://resources.download.minecraft.net/${prefix}/${hash}`;
     entries.push({
       kind: 'asset',
       label: t('ui.asset_name', { name }),
-      path: path.join(rootDir, 'assets', 'objects', prefix, hash),
+      path: destPath,
       url,
       sources: buildSourceUrls(url, fileSourcePolicy),
       sha1: normalizeSha1(hash),

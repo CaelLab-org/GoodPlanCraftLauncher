@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "Πώς να αποδοθεί το GPCL;",
+  "ui.restart_after_switching_the_renderer": "Το GPCL πρέπει να επανεκκινηθεί μετά την αλλαγή",
+  "ui.restart_to_switch_renderer": "Το GPCL πρέπει να επανεκκινηθεί για να εφαρμοστεί η αλλαγή. Επανεκκίνηση τώρα;",
+  "ui.react_new": "React (νέο)",
+  "ui.web_legacy": "Web (παλιό)",
+  "ui.whats_new_2_0_0_title": "React renderer και τοπικά στατιστικά παιχνιδιού",
+  "ui.whats_new_2_0_0_log_1": "Η διεπαφή του launcher μεταφέρθηκε στο React. Στις προηγμένες ρυθμίσεις μπορείτε να αλλάξετε μεταξύ React (νέο) και παλιού Web renderer· απαιτείται επανεκκίνηση.",
+  "ui.whats_new_2_0_0_log_2": "Νέο λογότυπο P3: ενημερώθηκε στο εικονίδιο, στην οθόνη εκκίνησης, στον installer και στον ιστότοπο.",
+  "ui.whats_new_2_0_0_log_3": "Νέο animation εκκίνησης: εικονίδια όπως κλειδί, κύβος και καφές ακολουθούν τα πραγματικά βήματα χωρίς γραμμή προόδου ή ποσοστό.",
+  "ui.whats_new_2_0_0_log_4": "Τοπικά στατιστικά παιχνιδιού: εκκινήσεις, χρόνος, σερί, ημερολόγιο και κατατάξεις ανά instance και save· τα δεδομένα μένουν μόνο σε αυτόν τον υπολογιστή.",
+  "ui.whats_new_2_0_0_log_5": "Προστέθηκαν 8 τοπικά επιτεύγματα με ειδοποίηση και ήχο ξεκλειδώματος· απενεργοποιούνται από τις ρυθμίσεις.",
+  "ui.whats_new_2_0_0_log_6": "Η εξωτερική σύνδεση είναι κρυμμένη από προεπιλογή· ενεργοποιήστε την από τις ρυθμίσεις. Οι συνδεδεμένοι λογαριασμοί παραμένουν ορατοί.",
+  "ui.whats_new_2_0_0_log_7": "Η οθόνη εκκίνησης έχει σωματίδια που ανεβαίνουν αργά, μαζί με το νέο λογότυπο.",
+  "ui.whats_new_2_0_0_log_8": "Διορθώθηκε η διπλή λήψη και η αλληλοεπικάλυψη όταν πολλοί πόροι δείχνουν στο ίδιο αρχείο· οι λήψεις είναι πιο σταθερές."
 }

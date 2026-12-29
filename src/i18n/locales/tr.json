@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "GPCL nasıl görüntülensin?",
+  "ui.restart_after_switching_the_renderer": "Geçişten sonra GPCL yeniden başlatılmalıdır",
+  "ui.restart_to_switch_renderer": "Değişikliği uygulamak için GPCL yeniden başlatılmalıdır. Şimdi yeniden başlatılsın mı?",
+  "ui.react_new": "React (yeni)",
+  "ui.web_legacy": "Web (eski)",
+  "ui.whats_new_2_0_0_title": "React arayüzü ve yerel oyun istatistikleri",
+  "ui.whats_new_2_0_0_log_1": "Başlatıcı arayüzü React'e taşındı. Gelişmiş ayarlarda React (yeni) ile eski Web arayüzü arasında geçiş yapabilirsiniz; uygulamak için yeniden başlatın.",
+  "ui.whats_new_2_0_0_log_2": "Yeni P3 logosu: başlatıcı simgesi, başlangıç ekranı, kurulum programı ve web sitesi güncellendi.",
+  "ui.whats_new_2_0_0_log_3": "Başlatma animasyonu yenilendi: anahtar, blok, kahve gibi aşama simgeleri gerçek adımları gösterir; ilerleme çubuğu ve yüzde yok.",
+  "ui.whats_new_2_0_0_log_4": "Yerel oyun istatistikleri eklendi: başlatmalar, oynama süresi, seriler, takvim ve örnek ile kayıt sıralamaları; veriler yalnızca bu bilgisayarda kalır.",
+  "ui.whats_new_2_0_0_log_5": "8 yerel başarım eklendi; açıldığında bildirim ve ses verir, ikisi de ayarlardan kapatılabilir.",
+  "ui.whats_new_2_0_0_log_6": "Harici oturum açma varsayılan olarak gizli; gerektiğinde ayarlardan açın. Oturum açmış harici hesaplar görünmeye devam eder.",
+  "ui.whats_new_2_0_0_log_7": "Başlangıç ekranında yeni logoya uygun, yavaşça yükselen parçacıklar var.",
+  "ui.whats_new_2_0_0_log_8": "Birden çok kaynağın aynı dosyayı göstermesi durumunda oluşan yinelenen indirme ve üzerine yazma sorunu düzeltildi; indirmeler daha kararlı."
 }

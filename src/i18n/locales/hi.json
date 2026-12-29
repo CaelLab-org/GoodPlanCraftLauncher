@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "GPCL कैसे रेंडर होना चाहिए?",
+  "ui.restart_after_switching_the_renderer": "बदलने के बाद GPCL को पुनः आरंभ करना होगा",
+  "ui.restart_to_switch_renderer": "बदलाव लागू करने के लिए GPCL को पुनः आरंभ करना होगा। अभी पुनः आरंभ करें?",
+  "ui.react_new": "React (नया)",
+  "ui.web_legacy": "Web (पुराना)",
+  "ui.whats_new_2_0_0_title": "React रेंडरर और स्थानीय खेल आँकड़े",
+  "ui.whats_new_2_0_0_log_1": "लॉन्चर इंटरफ़ेस अब React पर है। उन्नत सेटिंग्स में React (नया) और पुराने Web रेंडरर के बीच बदल सकते हैं; बदलाव लागू करने के लिए पुनः आरंभ करें।",
+  "ui.whats_new_2_0_0_log_2": "नया P3 लोगो: लॉन्चर आइकन, स्टार्टअप स्क्रीन, इंस्टॉलर और वेबसाइट पर अपडेट किया गया।",
+  "ui.whats_new_2_0_0_log_3": "लॉन्च एनिमेशन फिर से बनाया गया: चाबी, ब्लॉक, कॉफ़ी जैसे चरण आइकन असली लॉन्च चरण दिखाते हैं; प्रगति पट्टी और प्रतिशत नहीं दिखता।",
+  "ui.whats_new_2_0_0_log_4": "स्थानीय खेल आँकड़े जोड़े गए: लॉन्च, खेल समय, लगातार दिन, कैलेंडर और इंस्टेंस व सेव रैंकिंग; डेटा केवल इसी कंप्यूटर पर रहता है।",
+  "ui.whats_new_2_0_0_log_5": "8 स्थानीय उपलब्धियाँ जोड़ी गईं; अनलॉक होने पर सूचना और ध्वनि होती है, दोनों सेटिंग्स से बंद किए जा सकते हैं।",
+  "ui.whats_new_2_0_0_log_6": "बाहरी साइन-इन डिफ़ॉल्ट रूप से छिपा है; ज़रूरत पर सेटिंग्स से चालू करें। पहले से साइन-इन बाहरी खाते दिखते रहेंगे।",
+  "ui.whats_new_2_0_0_log_7": "स्टार्टअप स्क्रीन में नए लोगो के साथ धीरे ऊपर उठते कण जोड़े गए हैं।",
+  "ui.whats_new_2_0_0_log_8": "जब कई संसाधन एक ही फ़ाइल की ओर इशारा करते हैं, तब होने वाली दोहरी डाउनलोड और ओवरराइट समस्या ठीक की गई; डाउनलोड अधिक स्थिर हैं।"
 }

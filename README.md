@@ -2,7 +2,7 @@
 
 轻量、开源的 Minecraft 启动器，跨平台桌面端（Windows / Linux），基于 Electron + TypeScript。
 
-[![Version](https://img.shields.io/badge/version-1.11.0-blue.svg)](https://github.com/CaelLab-org/GoodPlanCraftLauncher/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/CaelLab-org/GoodPlanCraftLauncher/releases)
 [![License](https://img.shields.io/badge/license-CaelLab%20BY--SA%203-green.svg)](LICENSE)
 
 官网：<https://gamets.caellab.com/gpcl/>
@@ -12,6 +12,8 @@
 - **版本管理**：下载、安装、切换各版本的正式版 / 快照 / Beta / Alpha，依赖库与资源文件自动处理
 - **模组加载器**：Forge、Fabric、OptiFine 一键安装，支持 `inheritsFrom` 版本继承
 - **登录**：离线登录与微软正版登录，可随时切换
+- **渲染层**：React 新界面默认启用，可在高级设置中切回 Web 旧版
+- **游玩统计**：在本机记录启动次数、游玩时长、实例 / 存档排行与成就，不联网上传
 - **崩溃处理**：游戏异常退出时说明原因，一键导出错误报告（崩溃报告 + 日志 + 系统信息，token 已打码）
 - **运行中面板**：游戏启动后右侧显示版本、PID、时长、内存与实时日志，可随时结束游戏
 - **自定义窗口标题**：支持 `{mc_version}`、`{time}` 等魔术字，详见[说明页](https://gamets.caellab.com/gpcl/docs/zh-Hans/magic-words/)
@@ -21,7 +23,7 @@
 
 到 [Releases](https://github.com/CaelLab-org/GoodPlanCraftLauncher/releases) 下载 `GPCL-<版本>-Setup.exe`，或从官网下载。
 
-- 最新版本：**v1.11.0**（2026-12-16）
+- 最新版本：**v2.0.0**（2026-12-29）
 - 系统要求：Windows 10 / 11 64 位；Linux x64（实验性，Releases 里提供 tar.gz）
 - 磁盘占用：安装后约 360 MB（不含 Minecraft 游戏本体与各版本文件）
 - Java 运行时：启动器会按游戏版本自动补齐对应版本，无需手动装

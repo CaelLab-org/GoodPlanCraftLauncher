@@ -1,6 +1,18 @@
 let bootSplashFinished: boolean = false;
 let bootSplashFallback: number | null = null;
 
+function createParticles(container: HTMLElement): void {
+  for (let i = 0; i < 25; i++) {
+    const particle: HTMLDivElement = document.createElement('div');
+    particle.className = 'boot-particle';
+    particle.style.left = `${Math.random() * 100}%`;
+    particle.style.bottom = '-10px';
+    particle.style.animationDelay = `${Math.random() * 6}s`;
+    particle.style.animationDuration = `${4 + Math.random() * 4}s`;
+    container.appendChild(particle);
+  }
+}
+
 function fadeOutBootSplash(): void {
   const overlay: HTMLElement | null = document.getElementById('boot-splash');
   if (!overlay || bootSplashFinished) return;
@@ -25,6 +37,9 @@ export function initBootSplash(skip: boolean): void {
     overlay.remove();
     return;
   }
+
+  const particles: HTMLElement | null = document.getElementById('boot-particles');
+  if (particles) createParticles(particles);
 
   window.gpcl.getAppVersion().then((version: string): void => {
     const versionEl: HTMLElement | null = document.getElementById('boot-version');

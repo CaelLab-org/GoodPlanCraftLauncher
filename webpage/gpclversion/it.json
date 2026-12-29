@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.11.0",
-  "updated": "2026-12-16",
+  "latest": "2.0.0",
+  "updated": "2026-12-29",
   "versions": [
+    {
+      "version": "2.0.0",
+      "anchor": "v2-0-0",
+      "date": "2026-12-29",
+      "title": "Renderer React e statistiche di gioco locali",
+      "log": [
+        "L'interfaccia del launcher è passata a React. Nelle impostazioni avanzate puoi passare da React (nuovo) al vecchio renderer Web; serve un riavvio.",
+        "Nuovo logo P3, aggiornato su icona del launcher, schermata iniziale, installer e sito.",
+        "Animazione di avvio rifatta: icone come chiave, blocco e caffè seguono i passaggi reali, senza barra di progresso né percentuale.",
+        "Statistiche di gioco locali: avvii, tempo di gioco, serie, calendario e classifiche per istanza e salvataggio; i dati restano su questo computer.",
+        "Otto obiettivi locali con notifica e suono allo sblocco, disattivabili dalle impostazioni.",
+        "L'accesso esterno è nascosto per impostazione predefinita; attivalo dalle impostazioni se serve. Gli account esterni già connessi restano visibili.",
+        "La schermata iniziale ha particelle che salgono lentamente, in linea con il nuovo logo.",
+        "Corretti download duplicati e sovrascritture quando più risorse puntano allo stesso file; i download sono più stabili."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-Setup.exe",
+        "file": "GPCL-2.0.0-Setup.exe",
+        "size": "90.8 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-linux-x64.tar.gz",
+      "linuxSha256": "f602a8e71bf3586566667e81a8c8c752002eb5325566a08203532bbdfe3eb278",
+      "linuxSize": "102.1 MB"
+    },
     {
       "version": "1.11.0",
       "anchor": "v1-11-0",

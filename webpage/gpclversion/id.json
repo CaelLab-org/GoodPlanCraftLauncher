@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.11.0",
-  "updated": "2026-12-16",
+  "latest": "2.0.0",
+  "updated": "2026-12-29",
   "versions": [
+    {
+      "version": "2.0.0",
+      "anchor": "v2-0-0",
+      "date": "2026-12-29",
+      "title": "Renderer React dan statistik bermain lokal",
+      "log": [
+        "Antarmuka peluncur kini memakai React. Di pengaturan lanjutan Anda dapat beralih antara React (baru) dan renderer Web lama; mulai ulang untuk menerapkan.",
+        "Logo P3 baru: diperbarui di ikon peluncur, layar startup, penginstal, dan situs web.",
+        "Animasi peluncuran dirombak: ikon tahap seperti kunci, blok, dan kopi mengikuti langkah peluncuran sebenarnya, tanpa bilah progres atau persentase.",
+        "Ditambahkan statistik bermain lokal: jumlah peluncuran, waktu bermain, rangkaian hari, kalender, serta peringkat instance dan save; data hanya disimpan di komputer ini.",
+        "Delapan pencapaian lokal baru dengan notifikasi dan suara saat terbuka; keduanya dapat dimatikan di pengaturan.",
+        "Login eksternal disembunyikan secara default; aktifkan di pengaturan bila perlu. Akun eksternal yang sudah masuk tetap terlihat.",
+        "Layar startup kini memiliki partikel yang naik perlahan, serasi dengan logo baru.",
+        "Memperbaiki unduhan ganda dan penimpaan saat beberapa sumber menunjuk ke file yang sama; unduhan lebih andal."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-Setup.exe",
+        "file": "GPCL-2.0.0-Setup.exe",
+        "size": "90.8 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-linux-x64.tar.gz",
+      "linuxSha256": "f602a8e71bf3586566667e81a8c8c752002eb5325566a08203532bbdfe3eb278",
+      "linuxSize": "102.1 MB"
+    },
     {
       "version": "1.11.0",
       "anchor": "v1-11-0",

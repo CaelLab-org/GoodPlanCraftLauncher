@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.11.0",
-  "updated": "2026-12-16",
+  "latest": "2.0.0",
+  "updated": "2026-12-29",
   "versions": [
+    {
+      "version": "2.0.0",
+      "anchor": "v2-0-0",
+      "date": "2026-12-29",
+      "title": "React arayüzü ve yerel oyun istatistikleri",
+      "log": [
+        "Başlatıcı arayüzü React'e taşındı. Gelişmiş ayarlarda React (yeni) ile eski Web arayüzü arasında geçiş yapabilirsiniz; uygulamak için yeniden başlatın.",
+        "Yeni P3 logosu: başlatıcı simgesi, başlangıç ekranı, kurulum programı ve web sitesi güncellendi.",
+        "Başlatma animasyonu yenilendi: anahtar, blok, kahve gibi aşama simgeleri gerçek adımları gösterir; ilerleme çubuğu ve yüzde yok.",
+        "Yerel oyun istatistikleri eklendi: başlatmalar, oynama süresi, seriler, takvim ve örnek ile kayıt sıralamaları; veriler yalnızca bu bilgisayarda kalır.",
+        "8 yerel başarım eklendi; açıldığında bildirim ve ses verir, ikisi de ayarlardan kapatılabilir.",
+        "Harici oturum açma varsayılan olarak gizli; gerektiğinde ayarlardan açın. Oturum açmış harici hesaplar görünmeye devam eder.",
+        "Başlangıç ekranında yeni logoya uygun, yavaşça yükselen parçacıklar var.",
+        "Birden çok kaynağın aynı dosyayı göstermesi durumunda oluşan yinelenen indirme ve üzerine yazma sorunu düzeltildi; indirmeler daha kararlı."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-Setup.exe",
+        "file": "GPCL-2.0.0-Setup.exe",
+        "size": "90.8 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-linux-x64.tar.gz",
+      "linuxSha256": "f602a8e71bf3586566667e81a8c8c752002eb5325566a08203532bbdfe3eb278",
+      "linuxSize": "102.1 MB"
+    },
     {
       "version": "1.11.0",
       "anchor": "v1-11-0",

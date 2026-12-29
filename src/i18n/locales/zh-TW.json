@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "外置登入",
   "ui.external_sign_in_settings_desc": "Authlib-Injector / Yggdrasil 帳號。預設隱藏。",
   "ui.show_external_sign_in": "顯示外置登入",
-  "ui.show_external_sign_in_desc": "開啟後啟動頁才會出現外置登入入口；已經登入的外置帳號在使用期間仍會顯示。"
+  "ui.show_external_sign_in_desc": "開啟後啟動頁才會出現外置登入入口；已經登入的外置帳號在使用期間仍會顯示。",
+  "ui.how_should_gpcl_render": "GPCL 要如何渲染？",
+  "ui.restart_after_switching_the_renderer": "切換後需要重新啟動 GPCL",
+  "ui.restart_to_switch_renderer": "切換渲染層需要重新啟動 GPCL，現在重新啟動嗎？",
+  "ui.react_new": "React（新）",
+  "ui.web_legacy": "Web 舊版",
+  "ui.whats_new_2_0_0_title": "React 渲染層與本機遊玩統計",
+  "ui.whats_new_2_0_0_log_1": "啟動器介面遷移到 React；進階設定裡可在 React（新）和 Web 舊版之間切換，重新啟動後生效。",
+  "ui.whats_new_2_0_0_log_2": "全新 P3 標誌：啟動器圖示、啟動畫面、安裝程式和官網同步更換。",
+  "ui.whats_new_2_0_0_log_3": "啟動動畫重做：用鑰匙、方塊、咖啡等階段圖示展示真實啟動步驟，不再顯示進度條和百分比。",
+  "ui.whats_new_2_0_0_log_4": "新增本機遊玩統計：記錄啟動次數、遊玩時長、連續天數、月曆、實例和存檔排行；資料只保存在本機。",
+  "ui.whats_new_2_0_0_log_5": "新增 8 項本機成就，解鎖時會跳出提示並播放提示音，可在設定裡關閉。",
+  "ui.whats_new_2_0_0_log_6": "外置登入預設隱藏；需要時可在設定裡開啟，已經登入的外置帳號仍會繼續顯示。",
+  "ui.whats_new_2_0_0_log_7": "啟動畫面加入緩慢上升的粒子，配合新標誌。",
+  "ui.whats_new_2_0_0_log_8": "修正多個資源指向同一檔案時重複下載、互相覆蓋的問題，下載更穩定。"
 }

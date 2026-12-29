@@ -1,0 +1,75 @@
+export const LAUNCH_TIPS: string[] = [
+  'Minecraft was created by Markus "Notch" Persson in 2009; the first version took only six days.',
+  'The Creeper was born by accident when Notch built a pig model with the wrong proportions.',
+  'Endermen pick up blocks at random, a nod to the Slender Man urban legend.',
+  'Nether fortresses are among the largest natural structures and can span hundreds of chunks.',
+  'Diamond ore generates below Y=16, most often between Y=5 and Y=12.',
+  'Bookshelves around an enchanting table raise its level, up to level 30.',
+  "Redstone is Minecraft's \"electricity\" system, powering everything from simple doors to computers.",
+  'A conduit grants water breathing and night vision to players underwater.',
+  'Netherite gear starts as diamond gear and is upgraded at a smithing table.',
+  'The Sniffer was chosen by players in the 2022 Minecraft Live mob vote.',
+  'Swamp huts always spawn a witch, making them a steady source of redstone dust.',
+  'You can craft wool from string, but you cannot turn wool back into string.',
+  'Creative mode began as a development tool before becoming an official game mode.',
+  'Boots with Frost Walker let you walk across water.',
+  'Each chunk is 16×16 blocks, and the world loads them as you move.',
+  'Elytra are found on end ships; combine them with firework rockets to fly.',
+  'One block in the Nether equals eight in the Overworld.',
+  'Pillager outposts contain ominous banners; the pillagers nearby do not attack on sight.',
+  'Bees help crops grow faster after collecting pollen.',
+  'Slimes spawn only in certain chunks; a seed calculator can find slime chunks.',
+  'Jukebox music is by C418; the "13" and "cat" discs can be found in stronghold chests.',
+  'The Warden is blind and relies on sound and vibrations to find players.',
+  'Chorus fruit teleports you at random but costs some hunger.',
+  'A raid is a multi-wave battle triggered by entering a village with Bad Omen.',
+  'Nether portals can be as small as 4×5 and as large as 23×23.',
+  'A turtle shell lets you stay underwater longer.',
+  'Sweet berries grow in taiga biomes and can be farmed.',
+  'Copper can be used for lightning rods, spyglasses and decorative blocks.',
+  'Campfires cook food without consuming fuel like a furnace.',
+  'Sculk generates in the Deep Dark — prepare before you dig.',
+  'GPCL is built by Yunyun alone — there is no development team behind it.',
+  'The first public version appeared in May 2009, when it was still called Cave Game.',
+  'The Enderman was inspired by the Slender Man internet myth.',
+  'The Creeper exists because a pig model was built wrong and kept that way.',
+  'A diamond pickaxe needs 9.4 seconds to mine obsidian — bring one before heading to the Nether.',
+  'One block in the Nether equals eight in the Overworld; portals beat boats for long trips.',
+  'Place water under yourself before landing to cancel all fall damage.',
+  'You can hit Ghast fireballs back — killing one with its own fireball earns an achievement.',
+  'A mob renamed with a name tag will no longer despawn.',
+  'Bookshelves around an enchanting table raise its level, up to 15 bookshelves.',
+  "Beds explode in the Nether and the End — don't try to sleep there.",
+  'Anvils wear out after a limited number of uses; keep spares.',
+  'A conduit needs a full water block around it to activate, granting water breathing and night vision.',
+  'A shulker box holds 27 stacks and keeps its contents when broken.',
+  'Honey blocks slow your fall and are a common material for safe elevators.',
+  'Shear sheep for wool instead of killing them — the wool grows back.',
+  'Iron golems spawn based on the number of villagers; a villager farm automates iron.',
+  'The Nether star dropped by the Wither is the only material for a beacon.',
+  'Place a beacon on a mineral base; larger bases raise its level, up to four.',
+  'An ender chest stores items per player and shows the same contents in every dimension.',
+  'Block textures are only 16×16 pixels, which keeps the art style consistent.',
+  'Redstone repeaters extend signals and keep them flowing one way.',
+  'An observer emits a redstone signal when the block it faces changes.',
+  'Fishing is faster in the rain and more likely to yield treasure.',
+  'Snowballs put out fire, and a shovel gives you plenty on snow.',
+  'Bringing a cat mining pays off — it scares away creepers and phantoms.',
+  'Dolphins grant a speed boost and can lead you to nearby shipwrecks.',
+  'In Java Edition, F3 opens the debug screen and F3+G shows chunk borders.',
+  'Jungle temples and desert pyramids have traps; disarm the pressure plates before going in.',
+  "The music disc '11' is the creepiest in the game, ending with a noise-like sound.",
+  'When the game crashes, GPCL shows a dialog and lets you export an error report — far more useful than a screenshot.',
+];
+
+export function tipShouldShow(frequency: string): boolean {
+  if (frequency === 'off') return false;
+  if (frequency === 'always') return true;
+  if (frequency === 'half') return Math.random() < 0.5;
+  return Math.random() < 1 / 3;
+}
+
+export function randomTip(frequency: string): string | null {
+  if (!tipShouldShow(frequency)) return null;
+  return LAUNCH_TIPS[Math.floor(Math.random() * LAUNCH_TIPS.length)];
+}

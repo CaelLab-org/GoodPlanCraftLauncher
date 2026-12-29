@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "Bagaimana GPCL patut dipaparkan?",
+  "ui.restart_after_switching_the_renderer": "GPCL perlu dimulakan semula selepas bertukar",
+  "ui.restart_to_switch_renderer": "GPCL perlu dimulakan semula untuk menggunakan perubahan. Mulakan semula sekarang?",
+  "ui.react_new": "React (baharu)",
+  "ui.web_legacy": "Web (lama)",
+  "ui.whats_new_2_0_0_title": "Renderer React dan statistik permainan setempat",
+  "ui.whats_new_2_0_0_log_1": "Antara muka pelancar kini menggunakan React. Dalam tetapan lanjutan, anda boleh bertukar antara React (baharu) dan renderer Web lama; mula semula untuk menggunakan.",
+  "ui.whats_new_2_0_0_log_2": "Logo P3 baharu: dikemas kini pada ikon pelancar, skrin permulaan, pemasang dan laman web.",
+  "ui.whats_new_2_0_0_log_3": "Animasi pelancaran dibuat semula: ikon peringkat seperti kunci, blok dan kopi mengikut langkah pelancaran sebenar, tanpa bar kemajuan atau peratusan.",
+  "ui.whats_new_2_0_0_log_4": "Statistik permainan setempat ditambah: bilangan pelancaran, masa bermain, rentetan hari, kalendar serta kedudukan instance dan save; data hanya disimpan pada komputer ini.",
+  "ui.whats_new_2_0_0_log_5": "Lapan pencapaian setempat baharu dengan pemberitahuan dan bunyi semasa dibuka; kedua-duanya boleh dimatikan dalam tetapan.",
+  "ui.whats_new_2_0_0_log_6": "Log masuk luaran disembunyikan secara lalai; hidupkan dalam tetapan jika perlu. Akaun luaran yang sudah log masuk kekal kelihatan.",
+  "ui.whats_new_2_0_0_log_7": "Skrin permulaan kini mempunyai zarah yang naik perlahan, sepadan dengan logo baharu.",
+  "ui.whats_new_2_0_0_log_8": "Memperbaiki muat turun berganda dan penimpaan apabila beberapa sumber menunjuk ke fail yang sama; muat turun lebih stabil."
 }

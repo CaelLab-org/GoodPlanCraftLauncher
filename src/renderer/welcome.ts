@@ -9,8 +9,42 @@
 
 import { LOCALES, applyI18n, getLocaleMeta, getSystemLocale, registerDictionary, setLocale, t } from '../i18n';
 import { foldText } from '../shared';
+import { showDialog } from './dom';
 import { refreshLanguagePicker } from './language';
 import { applyStyle, loadSettings, saveStyleSetting } from './settings';
+
+const RELEASE_VERSION: string = '2.0.0';
+const RELEASE_LOG_KEYS: string[] = [
+  'ui.whats_new_2_0_0_log_1',
+  'ui.whats_new_2_0_0_log_2',
+  'ui.whats_new_2_0_0_log_3',
+  'ui.whats_new_2_0_0_log_4',
+  'ui.whats_new_2_0_0_log_5',
+  'ui.whats_new_2_0_0_log_6',
+  'ui.whats_new_2_0_0_log_7',
+  'ui.whats_new_2_0_0_log_8',
+];
+
+async function showUpgradeNotice(): Promise<void> {
+  try {
+    const settings: any = await loadSettings();
+    if (settings?.general?.whatsNewSeen === RELEASE_VERSION) return;
+    const message: string = [
+      t('ui.whats_new_2_0_0_title'),
+      '',
+      ...RELEASE_LOG_KEYS.map((key: string) => `• ${t(key)}`),
+    ].join('\n');
+    const acknowledged: boolean = await showDialog({
+      title: t('ui.goodplancraftlauncher_updated_to_version', { version: RELEASE_VERSION }),
+      message,
+    });
+    if (!acknowledged) return;
+    const latest: any = await loadSettings();
+    latest.general = latest.general || {};
+    latest.general.whatsNewSeen = RELEASE_VERSION;
+    await window.gpcl.saveSettings(latest);
+  } catch (e) {}
+}
 
 interface WelcomeLanguage {
   code: string;
@@ -30,6 +64,7 @@ export function initWelcome(firstRun: boolean): void {
   if (!overlay) return;
   if (!firstRun) {
     overlay.classList.add('hidden');
+    void showUpgradeNotice();
     return;
   }
 

@@ -91,6 +91,7 @@ export const DEFAULT_SETTINGS = {
   general: {
     language: 'auto',
     welcomeSeen: false,
+    whatsNewSeen: '',
     showExternalLogin: false
   },
   game: {
@@ -146,7 +147,8 @@ export const DEFAULT_SETTINGS = {
     autoClearLogs: true,
     logRetentionValue: 7,
     logRetentionUnit: 'day',
-    developerMode: false
+    developerMode: false,
+    renderer: 'react'
   },
   stats: {
     record: true,
@@ -781,6 +783,8 @@ ipcMain.handle(CHANNELS.completeWelcome, () => {
   }
   currentSettings.general = currentSettings.general || {};
   currentSettings.general.welcomeSeen = true;
+  // 新装用户刚看过欢迎页，不再用同一版本的更新提示拦一次；内容仍是当前版本的说明。
+  currentSettings.general.whatsNewSeen = APP_VERSION;
   return { success: saveSettings(currentSettings) };
 });
 

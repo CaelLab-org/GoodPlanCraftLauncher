@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "GPCL の描画方法",
+  "ui.restart_after_switching_the_renderer": "切り替え後、GPCL の再起動が必要です",
+  "ui.restart_to_switch_renderer": "変更を反映するには GPCL を再起動する必要があります。今すぐ再起動しますか？",
+  "ui.react_new": "React（新）",
+  "ui.web_legacy": "Web（旧）",
+  "ui.whats_new_2_0_0_title": "React レンダラーとローカルプレイ統計",
+  "ui.whats_new_2_0_0_log_1": "ランチャーの画面を React に移行しました。詳細設定で React（新）と旧 Web レンダラーを切り替えられ、再起動で反映されます。",
+  "ui.whats_new_2_0_0_log_2": "新しい P3 ロゴ：ランチャーのアイコン、起動画面、インストーラー、公式サイトを更新しました。",
+  "ui.whats_new_2_0_0_log_3": "起動アニメーションを刷新：鍵、ブロック、コーヒーなどのアイコンが実際の起動段階を示し、進捗バーとパーセントは表示しません。",
+  "ui.whats_new_2_0_0_log_4": "ローカルプレイ統計を追加：起動回数、プレイ時間、連続日数、カレンダー、インスタンスとセーブのランキング。データはこの PC にのみ保存されます。",
+  "ui.whats_new_2_0_0_log_5": "ローカル実績を 8 個追加。解除時に通知と効果音が出て、設定でオフにできます。",
+  "ui.whats_new_2_0_0_log_6": "外部ログインは既定で非表示です。必要なときに設定で表示でき、ログイン済みの外部アカウントは引き続き表示されます。",
+  "ui.whats_new_2_0_0_log_7": "起動画面に新しいロゴに合わせた、ゆっくり上昇する粒子を追加しました。",
+  "ui.whats_new_2_0_0_log_8": "複数のリソースが同じファイルを指す場合の重複ダウンロードと上書きを修正し、ダウンロードを安定させました。"
 }

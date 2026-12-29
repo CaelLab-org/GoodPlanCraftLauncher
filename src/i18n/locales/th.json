@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "ควรแสดง GPCL อย่างไร",
+  "ui.restart_after_switching_the_renderer": "GPCL ต้องรีสตาร์ทหลังเปลี่ยน",
+  "ui.restart_to_switch_renderer": "ต้องรีสตาร์ท GPCL เพื่อใช้การเปลี่ยนแปลง รีสตาร์ทตอนนี้หรือไม่",
+  "ui.react_new": "React (ใหม่)",
+  "ui.web_legacy": "Web (เก่า)",
+  "ui.whats_new_2_0_0_title": "ตัวเรนเดอร์ React และสถิติการเล่นในเครื่อง",
+  "ui.whats_new_2_0_0_log_1": "อินเทอร์เฟซตัวเรียกเกมย้ายไปใช้ React แล้ว ในการตั้งค่าขั้นสูงสามารถสลับระหว่าง React (ใหม่) และตัวเรนเดอร์ Web เดิมได้ ต้องรีสตาร์ทเพื่อให้มีผล",
+  "ui.whats_new_2_0_0_log_2": "โลโก้ P3 ใหม่ อัปเดตในไอคอนตัวเรียกเกม หน้าจอเริ่มต้น ตัวติดตั้ง และเว็บไซต์",
+  "ui.whats_new_2_0_0_log_3": "ออกแบบแอนิเมชันเริ่มเกมใหม่ ไอคอนขั้นตอนอย่างกุญแจ บล็อก และกาแฟแสดงขั้นตอนจริง โดยไม่มีแถบความคืบหน้าหรือเปอร์เซ็นต์",
+  "ui.whats_new_2_0_0_log_4": "เพิ่มสถิติการเล่นในเครื่อง: จำนวนครั้งที่เปิด เวลาเล่น จำนวนวันต่อเนื่อง ปฏิทิน และอันดับอินสแตนซ์กับเซฟ ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น",
+  "ui.whats_new_2_0_0_log_5": "เพิ่มความสำเร็จในเครื่อง 8 รายการ มีการแจ้งเตือนและเสียงเมื่อปลดล็อก ปิดได้ในการตั้งค่า",
+  "ui.whats_new_2_0_0_log_6": "การเข้าสู่ระบบภายนอกซ่อนไว้เป็นค่าเริ่มต้น เปิดได้ในการตั้งค่าเมื่อจำเป็น บัญชีภายนอกที่เข้าสู่ระบบแล้วยังแสดงอยู่",
+  "ui.whats_new_2_0_0_log_7": "หน้าจอเริ่มต้นมีอนุภาคลอยขึ้นช้า ๆ เข้ากับโลโก้ใหม่",
+  "ui.whats_new_2_0_0_log_8": "แก้ปัญหาการดาวน์โหลดซ้ำและการเขียนทับเมื่อหลายทรัพยากรชี้ไปที่ไฟล์เดียวกัน ทำให้ดาวน์โหลดเสถียรขึ้น"
 }

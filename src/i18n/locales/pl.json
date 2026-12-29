@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "Jak GPCL powinien renderować?",
+  "ui.restart_after_switching_the_renderer": "GPCL musi zostać uruchomiony ponownie po zmianie",
+  "ui.restart_to_switch_renderer": "GPCL musi zostać uruchomiony ponownie, aby zastosować zmianę. Uruchomić ponownie teraz?",
+  "ui.react_new": "React (nowy)",
+  "ui.web_legacy": "Web (stary)",
+  "ui.whats_new_2_0_0_title": "Renderer React i lokalne statystyki gry",
+  "ui.whats_new_2_0_0_log_1": "Interfejs launchera działa teraz na React. W ustawieniach zaawansowanych można przełączać między React (nowy) a starym rendererem Web; zmiana wymaga restartu.",
+  "ui.whats_new_2_0_0_log_2": "Nowe logo P3: zaktualizowane w ikonie launchera, ekranie startowym, instalatorze i na stronie.",
+  "ui.whats_new_2_0_0_log_3": "Nowa animacja uruchamiania: ikony etapów, takie jak klucz, blok i kawa, pokazują rzeczywiste kroki, bez paska postępu i procentów.",
+  "ui.whats_new_2_0_0_log_4": "Lokalne statystyki gry: uruchomienia, czas gry, serie dni, kalendarz oraz rankingi instancji i zapisów; dane zostają tylko na tym komputerze.",
+  "ui.whats_new_2_0_0_log_5": "Dodano 8 lokalnych osiągnięć z powiadomieniem i dźwiękiem po odblokowaniu; oba można wyłączyć w ustawieniach.",
+  "ui.whats_new_2_0_0_log_6": "Logowanie zewnętrzne jest domyślnie ukryte; włącz je w ustawieniach, jeśli potrzeba. Zalogowane konta zewnętrzne pozostają widoczne.",
+  "ui.whats_new_2_0_0_log_7": "Ekran startowy ma powoli unoszące się cząsteczki pasujące do nowego logo.",
+  "ui.whats_new_2_0_0_log_8": "Naprawiono podwójne pobieranie i nadpisywanie, gdy kilka zasobów wskazuje ten sam plik; pobieranie jest stabilniejsze."
 }

@@ -149,6 +149,8 @@ export interface GeneralSettings {
   /** 'auto' 跟随系统，其余为语言代码 */
   language: string;
   welcomeSeen?: boolean;
+  /** 已读更新提示的版本号，避免同一版本重复弹出 */
+  whatsNewSeen?: string;
   showExternalLogin?: boolean;
 }
 
@@ -168,6 +170,8 @@ export interface GameSettings {
   windowWidth: number;
   windowHeight: number;
   optimizeBeforeLaunch: boolean;
+  /** 后台自动回收 GPCL 自身占用的内存 */
+  autoMemoryManage?: boolean;
   /** 启动前把游戏语言改成 language 指定的值 */
   autoLanguage: boolean;
   /** Minecraft 语言代码，如 zh_cn */
@@ -231,6 +235,8 @@ export interface AdvancedSettings {
   logRetentionValue: number;
   logRetentionUnit: string;
   developerMode: boolean;
+  /** 界面渲染层：react / web */
+  renderer: string;
 }
 
 export interface StatsSettings {

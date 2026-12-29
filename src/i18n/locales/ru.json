@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "Как GPCL должен отображаться?",
+  "ui.restart_after_switching_the_renderer": "После переключения GPCL нужно перезапустить",
+  "ui.restart_to_switch_renderer": "Чтобы применить изменения, GPCL нужно перезапустить. Перезапустить сейчас?",
+  "ui.react_new": "React (новый)",
+  "ui.web_legacy": "Web (старый)",
+  "ui.whats_new_2_0_0_title": "React-интерфейс и локальная статистика игры",
+  "ui.whats_new_2_0_0_log_1": "Интерфейс лаунчера переведён на React. В расширенных настройках можно переключаться между React (новым) и старым Web-интерфейсом; для применения нужен перезапуск.",
+  "ui.whats_new_2_0_0_log_2": "Новый логотип P3: обновлён значок лаунчера, экран запуска, установщик и сайт.",
+  "ui.whats_new_2_0_0_log_3": "Анимация запуска переработана: значки этапов — ключ, блок, кофе и другие — показывают реальные шаги, без полосы прогресса и процентов.",
+  "ui.whats_new_2_0_0_log_4": "Добавлена локальная статистика игры: запуски, время игры, серии дней, календарь, рейтинги экземпляров и сохранений; данные остаются только на этом компьютере.",
+  "ui.whats_new_2_0_0_log_5": "Добавлено 8 локальных достижений с уведомлением и звуком при получении; оба можно отключить в настройках.",
+  "ui.whats_new_2_0_0_log_6": "Внешний вход по умолчанию скрыт; включите его в настройках при необходимости. Уже вошедшие внешние аккаунты остаются видимыми.",
+  "ui.whats_new_2_0_0_log_7": "На экране запуска появились медленно поднимающиеся частицы в тон новому логотипу.",
+  "ui.whats_new_2_0_0_log_8": "Исправлены повторные загрузки и перезапись, когда несколько ресурсов указывают на один файл; загрузки стали надёжнее."
 }

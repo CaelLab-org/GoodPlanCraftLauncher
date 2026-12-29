@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.11.0",
-  "updated": "2026-12-16",
+  "latest": "2.0.0",
+  "updated": "2026-12-29",
   "versions": [
+    {
+      "version": "2.0.0",
+      "anchor": "v2-0-0",
+      "date": "2026-12-29",
+      "title": "React renderer and local play stats",
+      "log": [
+        "The launcher interface has moved to React. Advanced settings let you switch between React (new) and the legacy Web renderer; restart to apply.",
+        "New P3 logo, updated across the launcher icon, startup screen, installer, and website.",
+        "Reworked launch animation: key, block, coffee, and other stage icons follow the real launch steps, with no progress bar or percentage.",
+        "Added local play stats: launches, play time, streaks, a calendar, and per-instance and per-save rankings, all stored only on this computer.",
+        "Added 8 local achievements with unlock notifications and a sound, both of which can be turned off in settings.",
+        "External sign-in is hidden by default. Turn it on in settings when needed; signed-in external accounts remain visible.",
+        "The startup screen now has slowly rising particles to match the new logo.",
+        "Fixed duplicate downloads and overwrites when several resources point to the same file, making downloads more reliable."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-Setup.exe",
+        "file": "GPCL-2.0.0-Setup.exe",
+        "size": "90.8 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-linux-x64.tar.gz",
+      "linuxSha256": "f602a8e71bf3586566667e81a8c8c752002eb5325566a08203532bbdfe3eb278",
+      "linuxSize": "102.1 MB"
+    },
     {
       "version": "1.11.0",
       "anchor": "v1-11-0",

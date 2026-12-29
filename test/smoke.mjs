@@ -84,7 +84,7 @@ async function waitForPage(port, deadline) {
   while (Date.now() < deadline) {
     const targets = await fetchJson(`http://127.0.0.1:${port}/json/list`);
     const page = Array.isArray(targets)
-      ? targets.find(target => target.type === 'page' && target.url.includes('renderer/index.html'))
+      ? targets.find(target => target.type === 'page' && /renderer\/(index|app)\.html$/.test(target.url))
       : null;
     if (page) return page;
     await delay(300);

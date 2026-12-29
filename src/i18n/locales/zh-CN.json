@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "外置登录",
   "ui.external_sign_in_settings_desc": "Authlib-Injector / Yggdrasil 账号。默认隐藏。",
   "ui.show_external_sign_in": "显示外置登录",
-  "ui.show_external_sign_in_desc": "打开后启动页才会出现外置登录入口；已经登录的外置账号在使用期间仍会显示。"
+  "ui.show_external_sign_in_desc": "打开后启动页才会出现外置登录入口；已经登录的外置账号在使用期间仍会显示。",
+  "ui.how_should_gpcl_render": "GPCL如何渲染？",
+  "ui.restart_after_switching_the_renderer": "切换后需要重启 GPCL",
+  "ui.restart_to_switch_renderer": "切换渲染层需要重启 GPCL，现在重启吗？",
+  "ui.react_new": "React （新）",
+  "ui.web_legacy": "Web旧版",
+  "ui.whats_new_2_0_0_title": "React 渲染层与本地游玩统计",
+  "ui.whats_new_2_0_0_log_1": "启动器界面迁移到 React；高级设置里可在 React（新）和 Web 旧版之间切换，重启后生效。",
+  "ui.whats_new_2_0_0_log_2": "全新 P3 标志：启动器图标、启动画面、安装包和官网同步更换。",
+  "ui.whats_new_2_0_0_log_3": "启动动画重做：用钥匙、方块、咖啡等阶段图标展示真实启动步骤，不再显示进度条和百分比。",
+  "ui.whats_new_2_0_0_log_4": "新增本地游玩统计：记录启动次数、游玩时长、连续天数、月历、实例和存档排行；数据只保存在本机。",
+  "ui.whats_new_2_0_0_log_5": "新增 8 项本机成就，解锁时会弹出提示并播放提示音，可在设置里关闭。",
+  "ui.whats_new_2_0_0_log_6": "外置登录默认隐藏；需要时可在设置里打开，已登录的外置账号仍会继续显示。",
+  "ui.whats_new_2_0_0_log_7": "启动画面加入缓慢上升的粒子，配合新标志。",
+  "ui.whats_new_2_0_0_log_8": "修复多个资源指向同一文件时重复下载、互相覆盖的问题，下载更稳定。"
 }

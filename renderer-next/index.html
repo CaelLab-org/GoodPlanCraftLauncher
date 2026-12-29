@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoodPlanCraftLauncher</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="native.css">
+  <script>
+    (function () {
+      try {
+        var info = window.gpcl && window.gpcl.initialI18n;
+        if (!info) return;
+        var root = document.documentElement;
+        if (info.theme === 'light') root.classList.add('light-mode');
+        if (info.locale) {
+          root.lang = info.locale;
+          root.dir = info.dir || 'ltr';
+        }
+        var factor = parseInt(info.scale, 10) / 100 || 1;
+        root.style.setProperty('--app-zoom', String(factor));
+        root.classList.add('gpcl-zoom');
+        if (info.skipSplash) root.classList.add('gpcl-skip-splash');
+
+        var restore = null;
+        try {
+          restore = JSON.parse(sessionStorage.getItem('gpcl:restore') || 'null');
+        } catch (e) {}
+        if (restore) root.classList.add('gpcl-reloading');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="boot-splash" class="boot-splash">
+    <div class="boot-particles" id="boot-particles"></div>
+    <div class="boot-splash-content" id="boot-splash-content">
+      <div class="boot-logo">
+        <img src="logo.png" alt="GPCL Logo">
+      </div>
+      <div class="boot-brand">
+        <span class="highlight">G</span>ood <span class="highlight">P</span>lan <span class="highlight">C</span>raft <span class="highlight">L</span>auncher
+      </div>
+      <div class="boot-version" id="boot-version">-</div>
+      <div class="boot-powered">
+        Powered by <a href="https://www.caellab.com/" target="_blank">虚舟实验室(CaelLab)</a> &amp; You
+      </div>
+    </div>
+  </div>
+
+  <div id="root"></div>
+
+  <script>
+    (function () {
+      var started = false;
+      function boot() {
+        if (started) return;
+        started = true;
+        var script = document.createElement('script');
+        script.src = 'app.js';
+        document.body.appendChild(script);
+      }
+      requestAnimationFrame(function () { requestAnimationFrame(boot); });
+      setTimeout(boot, 200);
+    })();
+  </script>
+</body>
+</html>

@@ -237,12 +237,14 @@ ipcMain.handle(CHANNELS.checkForUpdates, async (_: any, locale: string = 'en-US'
   const buildResult = (data: any, source: string) => {
     let linuxDownloadUrl: string | null = null;
     let linuxSha256: string | null = null;
+    let windowsDownloadUrl: string | null = null;
     try {
       // versions[0] / 第一组是最新版本，旧版本条目可能还留着过期的 linux 字段，所以只有第一个命中的算数
       if (data && Array.isArray(data.versions)) {
         for (const entry of data.versions) {
           if (!linuxDownloadUrl && entry && typeof entry.linux === 'string' && entry.linux) { linuxDownloadUrl = entry.linux; }
           if (!linuxSha256 && entry && typeof entry.linuxSha256 === 'string' && entry.linuxSha256) { linuxSha256 = entry.linuxSha256; }
+          if (!windowsDownloadUrl && entry && entry.download && typeof entry.download.url === 'string' && entry.download.url) { windowsDownloadUrl = entry.download.url; }
         }
       } else if (data && Array.isArray(data.Launcher)) {
         let haveVersion: boolean = false;
@@ -256,6 +258,7 @@ ipcMain.handle(CHANNELS.checkForUpdates, async (_: any, locale: string = 'en-US'
       writeLog(`[更新] 解析 Linux 下载信息失败: ${e.message}`);
     }
     if (linuxDownloadUrl) writeLog(`[更新] Linux 下载地址: ${linuxDownloadUrl}`);
+    if (windowsDownloadUrl) writeLog(`[更新] Windows 下载地址: ${windowsDownloadUrl}`);
     return {
       success: true as const,
       data,

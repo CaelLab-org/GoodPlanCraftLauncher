@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "Come deve essere visualizzato GPCL?",
+  "ui.restart_after_switching_the_renderer": "GPCL deve essere riavviato dopo il cambio",
+  "ui.restart_to_switch_renderer": "GPCL deve essere riavviato per applicare la modifica. Riavviare ora?",
+  "ui.react_new": "React (nuovo)",
+  "ui.web_legacy": "Web (precedente)",
+  "ui.whats_new_2_0_0_title": "Renderer React e statistiche di gioco locali",
+  "ui.whats_new_2_0_0_log_1": "L'interfaccia del launcher è passata a React. Nelle impostazioni avanzate puoi passare da React (nuovo) al vecchio renderer Web; serve un riavvio.",
+  "ui.whats_new_2_0_0_log_2": "Nuovo logo P3, aggiornato su icona del launcher, schermata iniziale, installer e sito.",
+  "ui.whats_new_2_0_0_log_3": "Animazione di avvio rifatta: icone come chiave, blocco e caffè seguono i passaggi reali, senza barra di progresso né percentuale.",
+  "ui.whats_new_2_0_0_log_4": "Statistiche di gioco locali: avvii, tempo di gioco, serie, calendario e classifiche per istanza e salvataggio; i dati restano su questo computer.",
+  "ui.whats_new_2_0_0_log_5": "Otto obiettivi locali con notifica e suono allo sblocco, disattivabili dalle impostazioni.",
+  "ui.whats_new_2_0_0_log_6": "L'accesso esterno è nascosto per impostazione predefinita; attivalo dalle impostazioni se serve. Gli account esterni già connessi restano visibili.",
+  "ui.whats_new_2_0_0_log_7": "La schermata iniziale ha particelle che salgono lentamente, in linea con il nuovo logo.",
+  "ui.whats_new_2_0_0_log_8": "Corretti download duplicati e sovrascritture quando più risorse puntano allo stesso file; i download sono più stabili."
 }

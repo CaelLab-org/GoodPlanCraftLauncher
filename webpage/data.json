@@ -2,6 +2,26 @@
     "Launcher": [
         {
             "name": "version",
+            "key": "2.0.0"
+        },
+        {
+            "name": "versiontitle",
+            "key": "React 渲染层与本地游玩统计"
+        },
+        {
+            "name": "versiontitle_en",
+            "key": "React renderer and local play stats"
+        },
+        {
+            "name": "versionlog",
+            "key": "启动器界面迁移到 React；高级设置里可在 React（新）和 Web 旧版之间切换，重启后生效。<br>全新 P3 标志：启动器图标、启动画面、安装包和官网同步更换。<br>启动动画重做：用钥匙、方块、咖啡等阶段图标展示真实启动步骤，不再显示进度条和百分比。<br>新增本地游玩统计：记录启动次数、游玩时长、连续天数、月历、实例和存档排行；数据只保存在本机。<br>新增 8 项本机成就，解锁时会弹出提示并播放提示音，可在设置里关闭。<br>外置登录默认隐藏；需要时可在设置里打开，已登录的外置账号仍会继续显示。<br>启动画面加入缓慢上升的粒子，配合新标志。<br>修复多个资源指向同一文件时重复下载、互相覆盖的问题，下载更稳定。"
+        },
+        {
+            "name": "versionlog_en",
+            "key": "The launcher interface has moved to React. Advanced settings let you switch between React (new) and the legacy Web renderer; restart to apply.<br>New P3 logo, updated across the launcher icon, startup screen, installer, and website.<br>Reworked launch animation: key, block, coffee, and other stage icons follow the real launch steps, with no progress bar or percentage.<br>Added local play stats: launches, play time, streaks, a calendar, and per-instance and per-save rankings, all stored only on this computer.<br>Added 8 local achievements with unlock notifications and a sound, both of which can be turned off in settings.<br>External sign-in is hidden by default. Turn it on in settings when needed; signed-in external accounts remain visible.<br>The startup screen now has slowly rising particles to match the new logo.<br>Fixed duplicate downloads and overwrites when several resources point to the same file, making downloads more reliable."
+        },
+        {
+            "name": "version",
             "key": "1.11.0"
         },
         {

@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "Wie soll GPCL gerendert werden?",
+  "ui.restart_after_switching_the_renderer": "GPCL muss nach dem Wechsel neu gestartet werden",
+  "ui.restart_to_switch_renderer": "GPCL muss neu gestartet werden, um die Änderung zu übernehmen. Jetzt neu starten?",
+  "ui.react_new": "React (neu)",
+  "ui.web_legacy": "Web (alt)",
+  "ui.whats_new_2_0_0_title": "React-Renderer und lokale Spielstatistiken",
+  "ui.whats_new_2_0_0_log_1": "Die Launcher-Oberfläche läuft jetzt auf React. In den erweiterten Einstellungen kannst du zwischen React (neu) und dem alten Web-Renderer wechseln; ein Neustart ist nötig.",
+  "ui.whats_new_2_0_0_log_2": "Neues P3-Logo: Launcher-Symbol, Startbildschirm, Installer und Website wurden aktualisiert.",
+  "ui.whats_new_2_0_0_log_3": "Startanimation überarbeitet: Symbole wie Schlüssel, Block und Kaffee zeigen die echten Startschritte, ohne Fortschrittsbalken oder Prozentanzeige.",
+  "ui.whats_new_2_0_0_log_4": "Lokale Spielstatistiken: Starts, Spielzeit, Serien, Kalender sowie Ranglisten pro Instanz und Spielstand; alle Daten bleiben nur auf diesem PC.",
+  "ui.whats_new_2_0_0_log_5": "Acht lokale Erfolge mit Hinweis und Ton beim Freischalten; beides lässt sich in den Einstellungen abschalten.",
+  "ui.whats_new_2_0_0_log_6": "Externe Anmeldung ist standardmäßig ausgeblendet; bei Bedarf in den Einstellungen aktivieren. Angemeldete externe Konten bleiben sichtbar.",
+  "ui.whats_new_2_0_0_log_7": "Der Startbildschirm hat langsam aufsteigende Partikel passend zum neuen Logo.",
+  "ui.whats_new_2_0_0_log_8": "Fehler behoben: Mehrere Ressourcen mit demselben Zieldateipfad wurden doppelt geladen und überschrieben; Downloads sind jetzt stabiler."
 }

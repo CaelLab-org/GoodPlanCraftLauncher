@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "Bagaimana GPCL harus dirender?",
+  "ui.restart_after_switching_the_renderer": "GPCL harus dimulai ulang setelah beralih",
+  "ui.restart_to_switch_renderer": "GPCL harus dimulai ulang untuk menerapkan perubahan. Mulai ulang sekarang?",
+  "ui.react_new": "React (baru)",
+  "ui.web_legacy": "Web (lama)",
+  "ui.whats_new_2_0_0_title": "Renderer React dan statistik bermain lokal",
+  "ui.whats_new_2_0_0_log_1": "Antarmuka peluncur kini memakai React. Di pengaturan lanjutan Anda dapat beralih antara React (baru) dan renderer Web lama; mulai ulang untuk menerapkan.",
+  "ui.whats_new_2_0_0_log_2": "Logo P3 baru: diperbarui di ikon peluncur, layar startup, penginstal, dan situs web.",
+  "ui.whats_new_2_0_0_log_3": "Animasi peluncuran dirombak: ikon tahap seperti kunci, blok, dan kopi mengikuti langkah peluncuran sebenarnya, tanpa bilah progres atau persentase.",
+  "ui.whats_new_2_0_0_log_4": "Ditambahkan statistik bermain lokal: jumlah peluncuran, waktu bermain, rangkaian hari, kalender, serta peringkat instance dan save; data hanya disimpan di komputer ini.",
+  "ui.whats_new_2_0_0_log_5": "Delapan pencapaian lokal baru dengan notifikasi dan suara saat terbuka; keduanya dapat dimatikan di pengaturan.",
+  "ui.whats_new_2_0_0_log_6": "Login eksternal disembunyikan secara default; aktifkan di pengaturan bila perlu. Akun eksternal yang sudah masuk tetap terlihat.",
+  "ui.whats_new_2_0_0_log_7": "Layar startup kini memiliki partikel yang naik perlahan, serasi dengan logo baru.",
+  "ui.whats_new_2_0_0_log_8": "Memperbaiki unduhan ganda dan penimpaan saat beberapa sumber menunjuk ke file yang sama; unduhan lebih andal."
 }

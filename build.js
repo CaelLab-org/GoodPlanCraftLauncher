@@ -56,7 +56,7 @@ async function buildMain() {
   console.log(`✅ main process 编译完成 (${mainEntries.length} 个模块 + preload)`);
 }
 
-// 编译 renderer → dist/renderer/renderer.js (单文件输出)
+// 编译现有 renderer → dist/renderer/renderer.js (单文件输出)
 async function buildRenderer() {
   await esbuild.build({
     entryPoints: ['src/renderer/renderer.ts'],
@@ -67,7 +67,6 @@ async function buildRenderer() {
     outfile: 'dist/renderer/renderer.js',
     sourcemap: false,
     minify: true,
-    // 默认 charset=ascii 会把中文转成 \uXXXX，单语言包就能膨胀近一倍
     charset: 'utf8',
     define: {
       'process.env.NODE_ENV': '"production"',
@@ -76,21 +75,39 @@ async function buildRenderer() {
   console.log('✅ renderer 编译完成');
 }
 
+// React 渲染层 → dist/renderer/app.js (单文件输出)
+async function buildReactRenderer() {
+  await esbuild.build({
+    entryPoints: ['src/renderer-next/main.tsx'],
+    bundle: true,
+    platform: 'browser',
+    target: 'chrome120',
+    format: 'iife',
+    outfile: 'dist/renderer/app.js',
+    sourcemap: false,
+    minify: true,
+    charset: 'utf8',
+    jsx: 'automatic',
+    define: {
+      'process.env.NODE_ENV': '"production"',
+    },
+  });
+  console.log('✅ React renderer 编译完成');
+}
+
 // 复制静态文件
 function copyStatic() {
   // renderer HTML + CSS + assets
   const rendererDir = path.join(DIST, 'renderer');
   fs.mkdirSync(rendererDir, { recursive: true });
 
-  // 复制 HTML 文件
+  // 现有界面：HTML + CSS
   for (const html of ['index.html']) {
     const src = path.join('renderer', html);
     if (fs.existsSync(src)) {
       fs.copyFileSync(src, path.join(rendererDir, html));
     }
   }
-
-  // 复制 CSS
   for (const css of ['style.css', 'native.css']) {
     const cssSrc = path.join('renderer', css);
     if (fs.existsSync(cssSrc)) {
@@ -130,6 +147,19 @@ function copyStatic() {
   const logoSrc = path.join('renderer', 'logo.png');
   if (fs.existsSync(logoSrc)) {
     fs.copyFileSync(logoSrc, path.join(rendererDir, 'logo.png'));
+  }
+
+  // React 渲染层的 HTML / 样式 / 资源（开发时以 app.html 打开）
+  const nextDir = path.join('renderer-next');
+  if (fs.existsSync(nextDir)) {
+    for (const f of fs.readdirSync(nextDir)) {
+      const src = path.join(nextDir, f);
+      if (f === 'index.html') {
+        fs.copyFileSync(src, path.join(rendererDir, 'app.html'));
+      } else {
+        fs.cpSync(src, path.join(rendererDir, f), { recursive: true });
+      }
+    }
   }
 
   // 复制 static 目录
@@ -178,6 +208,7 @@ function copyStatic() {
 async function main() {
   await buildMain();
   await buildRenderer();
+  await buildReactRenderer();
   copyStatic();
   console.log('🎉 构建完成! dist/ 目录已就绪');
 }

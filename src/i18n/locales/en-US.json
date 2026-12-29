@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "How should GPCL render?",
+  "ui.restart_after_switching_the_renderer": "GPCL must restart after switching",
+  "ui.restart_to_switch_renderer": "GPCL must restart to apply the change. Restart now?",
+  "ui.react_new": "React (new)",
+  "ui.web_legacy": "Web (legacy)",
+  "ui.whats_new_2_0_0_title": "React renderer and local play stats",
+  "ui.whats_new_2_0_0_log_1": "The launcher interface has moved to React. Advanced settings let you switch between React (new) and the legacy Web renderer; restart to apply.",
+  "ui.whats_new_2_0_0_log_2": "New P3 logo, updated across the launcher icon, startup screen, installer, and website.",
+  "ui.whats_new_2_0_0_log_3": "Reworked launch animation: key, block, coffee, and other stage icons follow the real launch steps, with no progress bar or percentage.",
+  "ui.whats_new_2_0_0_log_4": "Added local play stats: launches, play time, streaks, a calendar, and per-instance and per-save rankings, all stored only on this computer.",
+  "ui.whats_new_2_0_0_log_5": "Added 8 local achievements with unlock notifications and a sound, both of which can be turned off in settings.",
+  "ui.whats_new_2_0_0_log_6": "External sign-in is hidden by default. Turn it on in settings when needed; signed-in external accounts remain visible.",
+  "ui.whats_new_2_0_0_log_7": "The startup screen now has slowly rising particles to match the new logo.",
+  "ui.whats_new_2_0_0_log_8": "Fixed duplicate downloads and overwrites when several resources point to the same file, making downloads more reliable."
 }

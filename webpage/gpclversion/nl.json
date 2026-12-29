@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.11.0",
-  "updated": "2026-12-16",
+  "latest": "2.0.0",
+  "updated": "2026-12-29",
   "versions": [
+    {
+      "version": "2.0.0",
+      "anchor": "v2-0-0",
+      "date": "2026-12-29",
+      "title": "React-renderer en lokale speelstatistieken",
+      "log": [
+        "De launcher-interface draait nu op React. In geavanceerde instellingen kun je wisselen tussen React (nieuw) en de oude Web-renderer; herstart om toe te passen.",
+        "Nieuw P3-logo: bijgewerkt in het launcherpictogram, startscherm, installatieprogramma en de website.",
+        "Startanimatie opnieuw ontworpen: pictogrammen zoals sleutel, blok en koffie volgen de echte startstappen, zonder voortgangsbalk of percentage.",
+        "Lokale speelstatistieken: starts, speeltijd, reeksen, kalender en ranglijsten per instance en save; alle gegevens blijven op deze computer.",
+        "Acht lokale prestaties met melding en geluid bij vrijspelen; beide zijn uit te zetten in de instellingen.",
+        "Externe aanmelding is standaard verborgen; schakel het indien nodig in via instellingen. Aangemelde externe accounts blijven zichtbaar.",
+        "Het startscherm heeft langzaam opstijgende deeltjes die bij het nieuwe logo passen.",
+        "Dubbele downloads en overschrijvingen opgelost wanneer meerdere bronnen naar hetzelfde bestand wijzen; downloads zijn stabieler."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-Setup.exe",
+        "file": "GPCL-2.0.0-Setup.exe",
+        "size": "90.8 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-linux-x64.tar.gz",
+      "linuxSha256": "f602a8e71bf3586566667e81a8c8c752002eb5325566a08203532bbdfe3eb278",
+      "linuxSize": "102.1 MB"
+    },
     {
       "version": "1.11.0",
       "anchor": "v1-11-0",

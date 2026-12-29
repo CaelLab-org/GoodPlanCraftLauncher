@@ -23,25 +23,24 @@ let launchInProgress: boolean = false;
 let launchCancelRequested: boolean = false;
 
 let launchAnimationVisible: boolean = false;
-let launchProgressPercent: number = 0;
 let launchStageName: string = '';
 let launchHideTimer: ReturnType<typeof setTimeout> | null = null;
 
 /**
- * 启动动画的阶段权重。只在主进程 / 渲染层真正到达某个阶段时才前进，
- * 不再用定时器加随机数伪造进度；Java 下载那一段另外接真实的字节百分比。
+ * 启动动画的阶段图标。只跟真实启动阶段走，不再用定时器加随机数伪造进度，
+ * 界面上也不显示进度条和百分比。
  */
-const LAUNCH_STAGE_STEPS: Record<string, { percent: number; labelKey: string }> = {
-  auth: { percent: 5, labelKey: 'ui.auth_checking' },
-  'external-auth': { percent: 12, labelKey: 'ui.external_checking_session' },
-  prepare: { percent: 15, labelKey: 'ui.checking_game_files' },
-  java: { percent: 30, labelKey: 'ui.preparing_the_java_runtime' },
-  'java-download': { percent: 30, labelKey: 'ui.downloading_java_version' },
-  external: { percent: 55, labelKey: 'ui.preparing_the_external_login' },
-  args: { percent: 60, labelKey: 'ui.preparing_files' },
-  spawn: { percent: 78, labelKey: 'ui.launching_game' },
-  window: { percent: 92, labelKey: 'ui.starting_the_game_window' },
-  ready: { percent: 100, labelKey: 'ui.game_launched' }
+const LAUNCH_STAGE_STEPS: Record<string, { icon: string; labelKey: string }> = {
+  auth: { icon: 'key', labelKey: 'ui.auth_checking' },
+  'external-auth': { icon: 'globe', labelKey: 'ui.external_checking_session' },
+  prepare: { icon: 'box', labelKey: 'ui.checking_game_files' },
+  java: { icon: 'coffee', labelKey: 'ui.preparing_the_java_runtime' },
+  'java-download': { icon: 'download', labelKey: 'ui.downloading_java_version' },
+  external: { icon: 'globe', labelKey: 'ui.preparing_the_external_login' },
+  args: { icon: 'sliders', labelKey: 'ui.preparing_files' },
+  spawn: { icon: 'play', labelKey: 'ui.launching_game' },
+  window: { icon: 'window', labelKey: 'ui.starting_the_game_window' },
+  ready: { icon: 'check-circle', labelKey: 'ui.game_launched' }
 };
 
 function setLaunchStatusText(text: string): void {
@@ -51,14 +50,12 @@ function setLaunchStatusText(text: string): void {
   statusText.textContent = text;
 }
 
-function applyLaunchProgress(percent: number): void {
-  const clamped: number = Math.max(0, Math.min(100, percent));
+function restartLaunchStageAnimation(): void {
   const overlay: HTMLElement | null = document.getElementById('launch-animation-overlay');
-  if (overlay) overlay.style.setProperty('--launch-progress', String(clamped));
-  const fill: HTMLElement | null = document.getElementById('launch-progress-fill');
-  if (fill) fill.style.width = `${clamped}%`;
-  const percentEl: HTMLElement | null = document.getElementById('launch-percent');
-  if (percentEl) percentEl.textContent = `${Math.round(clamped)}%`;
+  if (!overlay) return;
+  overlay.classList.remove('is-swapping');
+  void overlay.offsetWidth;
+  overlay.classList.add('is-swapping');
 }
 
 /** 取消按钮在登录校验（网络）期间也要生效 —— 那时还没调到主进程的 launch */
@@ -248,14 +245,12 @@ export async function showLaunchAnimation(versionId: string): Promise<void> {
       launchHideTimer = null;
     }
 
-    overlay.classList.remove('hidden', 'fade-out', 'launch-success');
+    overlay.classList.remove('hidden', 'fade-out', 'launch-success', 'is-swapping');
     overlay.style.display = 'flex';
     void overlay.offsetHeight;
     overlay.classList.add('show');
     launchAnimationVisible = true;
-    launchProgressPercent = 0;
     launchStageName = '';
-    applyLaunchProgress(0);
     setLaunchStage('auth');
     setStatus('[动画] 启动动画层已显示');
 
@@ -375,7 +370,7 @@ export function showRandomTip(): void {
 
 function setLaunchStage(stage: string, data?: any): void {
   if (!launchAnimationVisible) return;
-  const step: { percent: number; labelKey: string } | undefined = LAUNCH_STAGE_STEPS[stage];
+  const step: { icon: string; labelKey: string } | undefined = LAUNCH_STAGE_STEPS[stage];
   if (!step) return;
   launchStageName = stage;
   if (stage === 'java-download') {
@@ -385,19 +380,9 @@ function setLaunchStage(stage: string, data?: any): void {
   } else {
     setLaunchStatusText(t(step.labelKey));
   }
-  launchProgressPercent = Math.max(launchProgressPercent, step.percent);
-  applyLaunchProgress(launchProgressPercent);
-}
-
-function handleLaunchDownloadProgress(data: any): void {
-  if (!launchAnimationVisible || launchStageName !== 'java-download') return;
-  const raw: number = Number(data?.percent);
-  if (!Number.isFinite(raw)) return;
-  const percent: number = 30 + Math.max(0, Math.min(100, raw)) * 0.25;
-  if (percent > launchProgressPercent) {
-    launchProgressPercent = Math.round(percent * 10) / 10;
-    applyLaunchProgress(launchProgressPercent);
-  }
+  const stageIcon: HTMLElement | null = document.getElementById('launch-stage-icon');
+  if (stageIcon) stageIcon.className = `launch-stage-icon icon icon-${step.icon}`;
+  restartLaunchStageAnimation();
 }
 
 
@@ -487,7 +472,7 @@ export function hideLaunchAnimation(): void {
       if (launchHideTimer) clearTimeout(launchHideTimer);
       launchHideTimer = setTimeout(() => {
         overlay.style.display = 'none';
-        overlay.classList.remove('fade-out', 'launch-success');
+        overlay.classList.remove('fade-out', 'launch-success', 'is-swapping');
         overlay.classList.add('hidden');
         launchHideTimer = null;
         setStatus('[动画] 启动动画层已隐藏');
@@ -1004,7 +989,6 @@ function registerDownloadListeners(): void {
   if (!window.gpcl) return;
 
   window.gpcl.onDownloadProgress((data: any): void => {
-    handleLaunchDownloadProgress(data);
     const task: DownloadTask | null = activeDownloadTask;
     if (!task || task.modInstall) return;
 
@@ -1024,8 +1008,6 @@ function registerDownloadListeners(): void {
   if (window.gpcl.onInstallStage) {
     window.gpcl.onInstallStage((data: any): void => {
       if (launchAnimationVisible && launchStageName === 'java-download' && data?.message) {
-        launchProgressPercent = Math.max(launchProgressPercent, 55);
-        applyLaunchProgress(launchProgressPercent);
         setLaunchStatusText(String(data.message));
       }
       if (!activeDownloadTask || activeDownloadTask.modInstall || !data?.message) return;

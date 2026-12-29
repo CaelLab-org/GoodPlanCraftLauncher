@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "Hoe moet GPCL worden weergegeven?",
+  "ui.restart_after_switching_the_renderer": "GPCL moet opnieuw worden gestart na het wisselen",
+  "ui.restart_to_switch_renderer": "GPCL moet opnieuw worden gestart om de wijziging toe te passen. Nu opnieuw starten?",
+  "ui.react_new": "React (nieuw)",
+  "ui.web_legacy": "Web (oud)",
+  "ui.whats_new_2_0_0_title": "React-renderer en lokale speelstatistieken",
+  "ui.whats_new_2_0_0_log_1": "De launcher-interface draait nu op React. In geavanceerde instellingen kun je wisselen tussen React (nieuw) en de oude Web-renderer; herstart om toe te passen.",
+  "ui.whats_new_2_0_0_log_2": "Nieuw P3-logo: bijgewerkt in het launcherpictogram, startscherm, installatieprogramma en de website.",
+  "ui.whats_new_2_0_0_log_3": "Startanimatie opnieuw ontworpen: pictogrammen zoals sleutel, blok en koffie volgen de echte startstappen, zonder voortgangsbalk of percentage.",
+  "ui.whats_new_2_0_0_log_4": "Lokale speelstatistieken: starts, speeltijd, reeksen, kalender en ranglijsten per instance en save; alle gegevens blijven op deze computer.",
+  "ui.whats_new_2_0_0_log_5": "Acht lokale prestaties met melding en geluid bij vrijspelen; beide zijn uit te zetten in de instellingen.",
+  "ui.whats_new_2_0_0_log_6": "Externe aanmelding is standaard verborgen; schakel het indien nodig in via instellingen. Aangemelde externe accounts blijven zichtbaar.",
+  "ui.whats_new_2_0_0_log_7": "Het startscherm heeft langzaam opstijgende deeltjes die bij het nieuwe logo passen.",
+  "ui.whats_new_2_0_0_log_8": "Dubbele downloads en overschrijvingen opgelost wanneer meerdere bronnen naar hetzelfde bestand wijzen; downloads zijn stabieler."
 }

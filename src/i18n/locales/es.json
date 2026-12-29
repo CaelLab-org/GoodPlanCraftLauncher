@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "¿Cómo debe renderizarse GPCL?",
+  "ui.restart_after_switching_the_renderer": "GPCL debe reiniciarse después de cambiar",
+  "ui.restart_to_switch_renderer": "GPCL debe reiniciarse para aplicar el cambio. ¿Reiniciar ahora?",
+  "ui.react_new": "React (nuevo)",
+  "ui.web_legacy": "Web (anterior)",
+  "ui.whats_new_2_0_0_title": "Renderizador React y estadísticas locales de juego",
+  "ui.whats_new_2_0_0_log_1": "La interfaz del lanzador pasó a React. En los ajustes avanzados puedes cambiar entre React (nuevo) y el renderizador Web antiguo; requiere reiniciar.",
+  "ui.whats_new_2_0_0_log_2": "Nuevo logotipo P3: actualizado en el icono, la pantalla de inicio, el instalador y la web.",
+  "ui.whats_new_2_0_0_log_3": "Animación de inicio rediseñada: iconos como llave, bloque y café siguen los pasos reales, sin barra de progreso ni porcentaje.",
+  "ui.whats_new_2_0_0_log_4": "Estadísticas locales de juego: lanzamientos, tiempo jugado, rachas, calendario y rankings por instancia y partida; todo se guarda solo en este equipo.",
+  "ui.whats_new_2_0_0_log_5": "Ocho logros locales con aviso y sonido al desbloquear; ambos se pueden desactivar en ajustes.",
+  "ui.whats_new_2_0_0_log_6": "El inicio de sesión externo queda oculto por defecto; actívalo en ajustes cuando lo necesites. Las cuentas externas ya iniciadas siguen visibles.",
+  "ui.whats_new_2_0_0_log_7": "La pantalla de inicio incluye partículas que suben lentamente, a juego con el nuevo logotipo.",
+  "ui.whats_new_2_0_0_log_8": "Se corrigieron descargas duplicadas y sobrescrituras cuando varios recursos apuntan al mismo archivo; las descargas son más estables."
 }

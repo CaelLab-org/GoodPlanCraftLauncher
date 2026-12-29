@@ -44,13 +44,18 @@
 </head>
 <body>
   <div id="boot-splash" class="boot-splash">
+    <div class="boot-particles" id="boot-particles"></div>
     <div class="boot-splash-content" id="boot-splash-content">
       <div class="boot-logo">
-        <img src="logo.png" alt="GPCL">
+        <img src="logo.png" alt="GPCL Logo">
       </div>
-      <div class="boot-brand">GoodPlanCraftLauncher</div>
+      <div class="boot-brand">
+        <span class="highlight">G</span>ood <span class="highlight">P</span>lan <span class="highlight">C</span>raft <span class="highlight">L</span>auncher
+      </div>
       <div class="boot-version" id="boot-version">-</div>
-      <div class="boot-splash-loader" aria-hidden="true"><span></span></div>
+      <div class="boot-powered">
+        Powered by <a href="https://www.caellab.com/" target="_blank">虚舟实验室(CaelLab)</a> &amp; You
+      </div>
     </div>
   </div>
 
@@ -1755,6 +1760,25 @@
 
                     <div class="setting-row">
                       <div class="setting-left">
+                        <div class="setting-label" data-i18n="ui.how_should_gpcl_render">How should GPCL render?</div>
+                        <div class="setting-desc" data-i18n="ui.restart_after_switching_the_renderer">GPCL must restart after switching</div>
+                      </div>
+                      <div class="setting-control">
+                        <div class="custom-select" data-select-id="settings-renderer">
+                          <div class="custom-select-trigger">
+                            <span class="custom-select-value" data-i18n="ui.react_new">React (new)</span>
+                            <span class="custom-select-arrow icon icon-chevron"></span>
+                          </div>
+                          <div class="custom-select-dropdown">
+                            <div class="custom-select-option selected" data-value="react" data-i18n="ui.react_new">React (new)</div>
+                            <div class="custom-select-option" data-value="web" data-i18n="ui.web_legacy">Web (legacy)</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="setting-row">
+                      <div class="setting-left">
                         <div class="setting-label" data-i18n="ui.developer_options">Developer options</div>
                         <div class="setting-desc" data-i18n="ui.allow_devtools_the_context_menu_and_page_reloads">Allow DevTools, the context menu and page reloads</div>
                       </div>
@@ -2136,38 +2160,31 @@
   <div id="launch-animation-overlay" class="launch-animation-overlay hidden">
     <div class="launch-animation-content">
       <div class="launch-visual">
-        <div class="launch-ring">
-          <svg viewBox="0 0 128 128" aria-hidden="true">
-            <circle class="launch-ring-track" cx="64" cy="64" r="56"/>
-            <circle class="launch-ring-value" cx="64" cy="64" r="56" pathLength="100"/>
-          </svg>
-          <div class="launch-logo">
-            <img src="logo.png" alt="GPCL">
+        <span class="launch-stage-halo"></span>
+        <div class="launch-stage-float">
+          <div class="launch-stage-pop">
+            <div class="launch-stage-tile">
+              <span id="launch-stage-icon" class="launch-stage-icon icon icon-key"></span>
+            </div>
           </div>
         </div>
+        <span class="launch-stage-pulse"></span>
       </div>
-      
+
       <div id="launch-version-info" class="launch-version-info"></div>
       <div class="launch-status">
         <div class="launch-status-row">
           <span class="launch-stage-dot" aria-hidden="true"></span>
           <span id="launch-status-text" class="status-text" data-i18n="ui.launching_game" role="status">Launching game...</span>
-          <span id="launch-percent" class="launch-percent">0%</span>
-        </div>
-        <div id="launch-progress-bar" class="launch-progress-bar">
-          <div id="launch-progress-fill" class="launch-progress-fill"></div>
         </div>
       </div>
-      
-      <button id="launch-cancel-btn" class="launch-cancel-btn" data-i18n="ui.cancel_launch">Cancel launch</button>
-      
-      <div id="launch-tip-card" class="launch-tip-card">
-        <div class="launch-tip-header">
-          <span class="launch-tip-icon icon icon-bulb" ></span>
-          <span class="launch-tip-label" data-i18n="ui.did_you_know">Did you know?</span>
-        </div>
-        <div id="launch-tip-text" class="launch-tip-text"></div>
-      </div>
+    </div>
+
+    <button id="launch-cancel-btn" class="launch-cancel-btn" data-i18n="ui.cancel_launch">Cancel launch</button>
+
+    <div id="launch-tip-card" class="launch-tip-line">
+      <b class="launch-tip-label" data-i18n="ui.did_you_know">Did you know?</b>
+      <span id="launch-tip-text" class="launch-tip-text"></span>
     </div>
   </div>
   <div id="crash-dialog-overlay" class="dialog-overlay hidden">

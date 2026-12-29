@@ -1,8 +1,33 @@
 {
   "schema": 1,
-  "latest": "1.11.0",
-  "updated": "2026-12-16",
+  "latest": "2.0.0",
+  "updated": "2026-12-29",
   "versions": [
+    {
+      "version": "2.0.0",
+      "anchor": "v2-0-0",
+      "date": "2026-12-29",
+      "title": "Giao diện React và thống kê chơi cục bộ",
+      "log": [
+        "Giao diện trình khởi chạy đã chuyển sang React. Trong cài đặt nâng cao, bạn có thể chuyển giữa React (mới) và giao diện Web cũ; cần khởi động lại để áp dụng.",
+        "Logo P3 mới: cập nhật biểu tượng trình khởi chạy, màn hình khởi động, bộ cài và website.",
+        "Làm lại hiệu ứng khởi chạy: biểu tượng các bước như chìa khóa, khối, cà phê thể hiện đúng quá trình khởi chạy, không có thanh tiến độ hay phần trăm.",
+        "Thêm thống kê chơi cục bộ: số lần khởi chạy, thời gian chơi, chuỗi ngày, lịch và bảng xếp hạng thể hiện/bản lưu; dữ liệu chỉ lưu trên máy này.",
+        "Thêm 8 thành tựu cục bộ với thông báo và âm thanh khi mở khóa; có thể tắt trong cài đặt.",
+        "Đăng nhập bên ngoài bị ẩn theo mặc định; bật trong cài đặt khi cần. Tài khoản bên ngoài đã đăng nhập vẫn hiển thị.",
+        "Màn hình khởi động có các hạt bay lên chậm, đi cùng logo mới.",
+        "Sửa lỗi tải trùng và ghi đè khi nhiều tài nguyên trỏ cùng một tệp; tải xuống ổn định hơn."
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-Setup.exe",
+        "file": "GPCL-2.0.0-Setup.exe",
+        "size": "90.8 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.0-linux-x64.tar.gz",
+      "linuxSha256": "f602a8e71bf3586566667e81a8c8c752002eb5325566a08203532bbdfe3eb278",
+      "linuxSize": "102.1 MB"
+    },
     {
       "version": "1.11.0",
       "anchor": "v1-11-0",

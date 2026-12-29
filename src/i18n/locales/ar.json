@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "كيف يجب عرض GPCL؟",
+  "ui.restart_after_switching_the_renderer": "يجب إعادة تشغيل GPCL بعد التبديل",
+  "ui.restart_to_switch_renderer": "يجب إعادة تشغيل GPCL لتطبيق التغيير. إعادة التشغيل الآن؟",
+  "ui.react_new": "React (جديد)",
+  "ui.web_legacy": "Web (قديم)",
+  "ui.whats_new_2_0_0_title": "واجهة React وإحصاءات اللعب المحلية",
+  "ui.whats_new_2_0_0_log_1": "انتقلت واجهة المشغّل إلى React. يمكنك التبديل بين React (الجديد) وواجهة Web القديمة من الإعدادات المتقدمة، ثم إعادة التشغيل للتطبيق.",
+  "ui.whats_new_2_0_0_log_2": "شعار P3 الجديد، محدَّث في أيقونة المشغّل وشاشة البدء والمثبّت والموقع.",
+  "ui.whats_new_2_0_0_log_3": "إعادة تصميم حركة التشغيل: أيقونات المراحل مثل المفتاح والمكعب والقهوة تتبع خطوات التشغيل الفعلية، دون شريط تقدّم أو نسبة مئوية.",
+  "ui.whats_new_2_0_0_log_4": "إضافة إحصاءات لعب محلية: عدد مرات التشغيل ومدة اللعب والسلاسل والتقويم وترتيب النسخ وحفظ اللعبة، وتبقى البيانات على هذا الجهاز فقط.",
+  "ui.whats_new_2_0_0_log_5": "إضافة 8 إنجازات محلية مع إشعار وصوت عند الفتح، ويمكن إيقافهما من الإعدادات.",
+  "ui.whats_new_2_0_0_log_6": "تسجيل الدخول الخارجي مخفي افتراضيًا؛ فعّله من الإعدادات عند الحاجة، وتبقى الحسابات المسجّلة ظاهرة.",
+  "ui.whats_new_2_0_0_log_7": "أضيفت جزيئات تتصاعد ببطء إلى شاشة البدء لتتناسب مع الشعار الجديد.",
+  "ui.whats_new_2_0_0_log_8": "إصلاح التنزيلات المكررة والكتابة فوق الملفات عندما تشير عدة موارد إلى الملف نفسه، مما يجعل التنزيل أكثر استقرارًا."
 }

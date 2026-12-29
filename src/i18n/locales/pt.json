@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "Como o GPCL deve renderizar?",
+  "ui.restart_after_switching_the_renderer": "O GPCL precisa ser reiniciado após a troca",
+  "ui.restart_to_switch_renderer": "O GPCL precisa ser reiniciado para aplicar a alteração. Reiniciar agora?",
+  "ui.react_new": "React (novo)",
+  "ui.web_legacy": "Web (antigo)",
+  "ui.whats_new_2_0_0_title": "Renderizador React e estatísticas locais de jogo",
+  "ui.whats_new_2_0_0_log_1": "A interface do iniciador agora usa React. Nas configurações avançadas, você pode alternar entre React (novo) e o renderizador Web antigo; reinicie para aplicar.",
+  "ui.whats_new_2_0_0_log_2": "Novo logotipo P3, atualizado no ícone do iniciador, na tela de início, no instalador e no site.",
+  "ui.whats_new_2_0_0_log_3": "Animação de início refeita: ícones como chave, bloco e café seguem as etapas reais, sem barra de progresso nem porcentagem.",
+  "ui.whats_new_2_0_0_log_4": "Estatísticas locais de jogo: inicializações, tempo jogado, sequências, calendário e rankings por instância e save; os dados ficam apenas neste computador.",
+  "ui.whats_new_2_0_0_log_5": "Oito conquistas locais com notificação e som ao desbloquear; ambos podem ser desativados nas configurações.",
+  "ui.whats_new_2_0_0_log_6": "O login externo fica oculto por padrão; ative nas configurações quando precisar. Contas externas já conectadas continuam visíveis.",
+  "ui.whats_new_2_0_0_log_7": "A tela de início tem partículas que sobem lentamente, combinando com o novo logotipo.",
+  "ui.whats_new_2_0_0_log_8": "Corrigidos downloads duplicados e sobrescritas quando vários recursos apontam para o mesmo arquivo; os downloads ficaram mais estáveis."
 }

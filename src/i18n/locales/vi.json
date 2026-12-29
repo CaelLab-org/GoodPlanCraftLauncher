@@ -1334,5 +1334,19 @@
   "ui.external_sign_in_settings": "External sign-in",
   "ui.external_sign_in_settings_desc": "For Authlib-Injector / Yggdrasil accounts. Hidden by default.",
   "ui.show_external_sign_in": "Show external sign-in",
-  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use."
+  "ui.show_external_sign_in_desc": "Turn this on to add the External tab on the launch page. Existing external accounts stay visible while they are in use.",
+  "ui.how_should_gpcl_render": "GPCL nên được hiển thị như thế nào?",
+  "ui.restart_after_switching_the_renderer": "GPCL cần khởi động lại sau khi chuyển",
+  "ui.restart_to_switch_renderer": "Cần khởi động lại GPCL để áp dụng thay đổi. Khởi động lại ngay?",
+  "ui.react_new": "React (mới)",
+  "ui.web_legacy": "Web (cũ)",
+  "ui.whats_new_2_0_0_title": "Giao diện React và thống kê chơi cục bộ",
+  "ui.whats_new_2_0_0_log_1": "Giao diện trình khởi chạy đã chuyển sang React. Trong cài đặt nâng cao, bạn có thể chuyển giữa React (mới) và giao diện Web cũ; cần khởi động lại để áp dụng.",
+  "ui.whats_new_2_0_0_log_2": "Logo P3 mới: cập nhật biểu tượng trình khởi chạy, màn hình khởi động, bộ cài và website.",
+  "ui.whats_new_2_0_0_log_3": "Làm lại hiệu ứng khởi chạy: biểu tượng các bước như chìa khóa, khối, cà phê thể hiện đúng quá trình khởi chạy, không có thanh tiến độ hay phần trăm.",
+  "ui.whats_new_2_0_0_log_4": "Thêm thống kê chơi cục bộ: số lần khởi chạy, thời gian chơi, chuỗi ngày, lịch và bảng xếp hạng thể hiện/bản lưu; dữ liệu chỉ lưu trên máy này.",
+  "ui.whats_new_2_0_0_log_5": "Thêm 8 thành tựu cục bộ với thông báo và âm thanh khi mở khóa; có thể tắt trong cài đặt.",
+  "ui.whats_new_2_0_0_log_6": "Đăng nhập bên ngoài bị ẩn theo mặc định; bật trong cài đặt khi cần. Tài khoản bên ngoài đã đăng nhập vẫn hiển thị.",
+  "ui.whats_new_2_0_0_log_7": "Màn hình khởi động có các hạt bay lên chậm, đi cùng logo mới.",
+  "ui.whats_new_2_0_0_log_8": "Sửa lỗi tải trùng và ghi đè khi nhiều tài nguyên trỏ cùng một tệp; tải xuống ổn định hơn."
 }
