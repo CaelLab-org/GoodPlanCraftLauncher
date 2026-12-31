@@ -20,6 +20,7 @@ import { CACHE_DIR, GAME_DIR, loadSettings, writeLog } from './config';
 import { beginProgressSession, downloadFile, fetchText, finishProgressSession, resetProgressSession } from './download';
 import { t } from './i18n';
 import { ADOPTIUM_ARCH, ADOPTIUM_OS, IS_WINDOWS, JAVA_BIN_NAME, JAVA_UI_BIN_NAME } from './platform';
+import { versionMcVersion } from './shared';
 import { mainWindow } from './shell';
 import { completedDownloadFiles, isJavaDownloading, javaDownloadResolve, setCurrentDownloadPath, setCurrentDownloadType, setCurrentDownloadVersion, setIsJavaDownloading, setJavaDownloadReject, setJavaDownloadResolve, setShouldCancelDownload, shouldCancelDownload, totalDownloadFiles } from './state';
 // __IMPORTS_END__
@@ -185,7 +186,7 @@ export function getJavaVersionForMCVersion(versionId: string): string {
 
 // 加载器的版本 id 不是游戏版本（fabric-loader-0.20.1-26.1.2、neoforge-21.1.193），
 // 直接按 id 的第一个数字段解析会选错 Java（26.x 的 Fabric 会被当成 1.20 → Java 17）。
-// 优先用 inheritsFrom 指向的原版版本号，取不到再退回 id。
+// 优先用自包含版本的 gpclMcVersion / inheritsFrom 指向的原版版本号，取不到再退回 id。
 function extractMinecraftVersionId(versionId: string): string | null {
   const matches = String(versionId || '').matchAll(/(\d+)\.(\d+)(?:\.(\d+))?/g);
   for (const match of matches) {
@@ -202,7 +203,7 @@ export function getJavaVersionFromVersionData(versionData: any): string {
     const m = versionData.javaVersion.component.match(/\d+/);
     if (m) return m[0];
   }
-  const parentVersion: string = String(versionData?.inheritsFrom || '').trim();
+  const parentVersion: string = versionMcVersion(versionData, '').trim();
   if (parentVersion) {
     const parentMcVersion: string | null = extractMinecraftVersionId(parentVersion);
     if (parentMcVersion) return getJavaVersionForMCVersion(parentMcVersion);

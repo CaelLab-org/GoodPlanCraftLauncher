@@ -2,6 +2,34 @@
     "Launcher": [
         {
             "name": "version",
+            "key": "2.0.1"
+        },
+        {
+            "name": "versiontitle",
+            "key": "Fabric 版本自带原版"
+        },
+        {
+            "name": "versiontitle_en",
+            "key": "Self-contained Fabric versions"
+        },
+        {
+            "name": "versionlog",
+            "key": "下载 Fabric 版本时会把原版文件一起装进该版本，删除单独的原版条目后，Fabric 版本仍能正常启动。<br>旧的 Fabric 版本仍然可以照常使用；重新下载一次就会变成自带原版的版本。"
+        },
+        {
+            "name": "versionlog_en",
+            "key": "Fabric versions now include the vanilla files they need, so they still launch after the separate vanilla entry is deleted.<br>Existing Fabric versions keep working as before; download them again to get the self-contained version."
+        },
+        {
+            "name": "linuxurl",
+            "key": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.1-linux-x64.tar.gz"
+        },
+        {
+            "name": "linuxsha256",
+            "key": "61d0c1a38c94158a4d68f142b51e9ea36831b53ba22dab1005a64694a30a7e57"
+        },
+        {
+            "name": "version",
             "key": "2.0.0"
         },
         {

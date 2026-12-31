@@ -21,7 +21,7 @@ import { writeInstallStage } from './install-stage';
 import { ensureJavaRuntime, findJavaExecutable, getJavaRuntimeDir, getJavaVersionForMCVersion, listSystemJavaCandidates } from './java';
 import { installModrinthProjectTo } from './mods';
 import { IS_WINDOWS } from './platform';
-import { compareVersions } from './shared';
+import { compareVersions, mergeVersionProfile } from './shared';
 import { shouldCancelDownload } from './state';
 // __IMPORTS_END__
 
@@ -230,8 +230,10 @@ function mavenPath(name: string): string | null {
 
 
 export async function installFabric(mcVersion: string, loaderVersion: string): Promise<string> {
-  const baseJsonPath: string = path.join(GAME_DIR, 'versions', mcVersion, `${mcVersion}.json`);
-  if (!fs.existsSync(baseJsonPath)) {
+  const baseDir: string = path.join(GAME_DIR, 'versions', mcVersion);
+  const baseJsonPath: string = path.join(baseDir, `${mcVersion}.json`);
+  const baseJarPath: string = path.join(baseDir, `${mcVersion}.jar`);
+  if (!fs.existsSync(baseJsonPath) || !fs.existsSync(baseJarPath)) {
     throw new Error(t('ui.base_game_missing_reinstall', { version: mcVersion }));
   }
 
@@ -253,7 +255,15 @@ export async function installFabric(mcVersion: string, loaderVersion: string): P
     lib.downloads.artifact = { path: libPath, url: base + libPath, size: lib.size || 0 };
   }
 
-  fs.writeFileSync(path.join(versionDir, `${versionId}.json`), JSON.stringify(profile, null, 2), 'utf8');
+  // 像 PCL 一样把原版合进来：不自带本体的薄版本，删掉原版条目就起不来
+  const baseData: any = JSON.parse(fs.readFileSync(baseJsonPath, 'utf8'));
+  const merged: any = mergeVersionProfile(baseData, profile, versionId, mcVersion);
+  fs.writeFileSync(path.join(versionDir, `${versionId}.json`), JSON.stringify(merged, null, 2), 'utf8');
+  fs.copyFileSync(baseJarPath, path.join(versionDir, `${versionId}.jar`));
+  const baseNativesDir: string = path.join(baseDir, 'natives');
+  if (fs.existsSync(baseNativesDir)) {
+    fs.cpSync(baseNativesDir, path.join(versionDir, 'natives'), { recursive: true });
+  }
 
   const pendingLibs: Array<{ dest: string; url: string; label: string; sources: string[]; size: number }> = [];
   let totalBytes: number = 0;

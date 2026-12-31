@@ -1,8 +1,27 @@
 {
   "schema": 1,
-  "latest": "2.0.0",
-  "updated": "2026-12-29",
+  "latest": "2.0.1",
+  "updated": "2026-12-31",
   "versions": [
+    {
+      "version": "2.0.1",
+      "anchor": "v2-0-1",
+      "date": "2026-12-31",
+      "title": "เวอร์ชัน Fabric ที่มีไฟล์วานิลลาในตัว",
+      "log": [
+        "เมื่อดาวน์โหลดเวอร์ชัน Fabric ไฟล์วานิลลาที่จำเป็นจะถูกติดตั้งไปด้วย ดังนั้นจึงยังเปิดได้แม้ลบรายการวานิลลาแยกต่างหากออกแล้ว",
+        "เวอร์ชัน Fabric ที่ติดตั้งไว้ยังใช้งานได้ตามปกติ ดาวน์โหลดอีกครั้งเพื่อให้ได้เวอร์ชันที่มีวานิลลาในตัว"
+      ],
+      "download": {
+        "url": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.1-Setup.exe",
+        "file": "GPCL-2.0.1-Setup.exe",
+        "size": "90.8 MB",
+        "github": false
+      },
+      "linux": "https://dl.caellab.com/file/games/gpcl/GPCL-2.0.1-linux-x64.tar.gz",
+      "linuxSha256": "61d0c1a38c94158a4d68f142b51e9ea36831b53ba22dab1005a64694a30a7e57",
+      "linuxSize": "102.1 MB"
+    },
     {
       "version": "2.0.0",
       "anchor": "v2-0-0",

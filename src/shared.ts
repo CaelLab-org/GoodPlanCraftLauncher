@@ -117,3 +117,49 @@ export function foldText(text: string): string {
   if (value.normalize) value = value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   return value;
 }
+
+/** 版本对应的游戏版本号：自包含版本用 gpclMcVersion，继承版本用 inheritsFrom */
+export function versionMcVersion(data: any, fallback: string = ''): string {
+  return String(data?.gpclMcVersion || data?.inheritsFrom || data?.id || fallback);
+}
+
+/**
+ * 把原版 JSON 和加载器 profile 合并成自包含版本 JSON（去掉 inheritsFrom）。
+ * 库按「原版在前、加载器在后」合并，同名后覆盖前；arguments 与 resolveInheritsFrom 同一规则。
+ */
+export function mergeVersionProfile(base: any, profile: any, versionId: string, mcVersion: string): any {
+  const merged: any = JSON.parse(JSON.stringify(base || {}));
+  for (const key of Object.keys(profile || {})) {
+    if (key === 'id' || key === 'inheritsFrom' || key === 'libraries' || key === 'arguments' || key === 'releaseTime' || key === 'time') {
+      continue;
+    }
+    merged[key] = profile[key];
+  }
+  merged.id = versionId;
+  merged.gpclMcVersion = mcVersion;
+  delete merged.inheritsFrom;
+  delete merged.jar;
+
+  const libMap: Map<string, any> = new Map();
+  for (const lib of base?.libraries || []) {
+    if (lib?.name) libMap.set(String(lib.name), lib);
+  }
+  for (const lib of profile?.libraries || []) {
+    if (lib?.name) libMap.set(String(lib.name), lib);
+  }
+  merged.libraries = Array.from(libMap.values());
+
+  if (base?.arguments || profile?.arguments) {
+    merged.arguments = merged.arguments || {};
+    for (const key of ['game', 'jvm']) {
+      const parentArgs: any[] = base?.arguments?.[key] || [];
+      const childArgs: any[] = profile?.arguments?.[key] || [];
+      if (parentArgs.length === 0 && childArgs.length === 0) continue;
+      const childStrings: Set<string> = new Set(childArgs.filter((a: any) => typeof a === 'string'));
+      merged.arguments[key] = parentArgs
+        .filter((a: any) => typeof a !== 'string' || !childStrings.has(a))
+        .concat(childArgs);
+    }
+  }
+  return merged;
+}

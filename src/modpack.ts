@@ -360,12 +360,20 @@ function writeInstanceJson(instanceName: string, mcVersion: string, loaderVersio
     }
   }
 
+  const selfContained: boolean = Boolean(data && data.gpclMcVersion && !data.inheritsFrom);
   const json: any = data
     ? { ...data, id: instanceName }
     : { id: instanceName, inheritsFrom: mcVersion, type: 'release' };
-  if (!json.inheritsFrom) json.inheritsFrom = mcVersion;
+  if (!json.inheritsFrom && !selfContained) json.inheritsFrom = mcVersion;
 
   fs.writeFileSync(path.join(instanceDir, `${instanceName}.json`), JSON.stringify(json, null, 2), 'utf8');
+  if (selfContained) {
+    const loaderDir: string = path.join(versionsDir, loaderVersionId);
+    const loaderJar: string = path.join(loaderDir, `${loaderVersionId}.jar`);
+    if (fs.existsSync(loaderJar)) fs.copyFileSync(loaderJar, path.join(instanceDir, `${instanceName}.jar`));
+    const loaderNatives: string = path.join(loaderDir, 'natives');
+    if (fs.existsSync(loaderNatives)) fs.cpSync(loaderNatives, path.join(instanceDir, 'natives'), { recursive: true });
+  }
   markVersionIsolated(GAME_DIR, instanceName);
 }
 

@@ -21,7 +21,7 @@ import zlib from 'zlib';
 import { GAME_DIR, getGameDirEntries, getVersionGameDir, getVersionIsolationChoice, isVersionIsolated, loadSettings, markVersionIsolated, writeLog } from './config';
 import { t } from './i18n';
 import { recordInstanceMods } from './instance';
-import { curseForgeCdnUrl as buildCurseForgeCdnUrl } from './shared';
+import { curseForgeCdnUrl as buildCurseForgeCdnUrl, versionMcVersion } from './shared';
 import { setModDownloadAbortHandler, setShouldCancelDownload, shouldCancelDownload } from './state';
 // __IMPORTS_END__
 
@@ -165,7 +165,7 @@ export function describeVersion(versionId: string, root?: string): any {
 
   return {
     id: versionId,
-    mcVersion: String(data.inheritsFrom || data.id || versionId),
+    mcVersion: versionMcVersion(data, versionId),
     hasModLoader: hasFabric || hasForge || hasNeoForge || hasQuilt,
     hasOptiFine,
     loaders: [

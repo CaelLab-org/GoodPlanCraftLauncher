@@ -24,6 +24,7 @@ import { t } from './i18n';
 import { downloadAndInstallJava, ensureJavaRuntime, findJavaExecutableInDir, findSystemJava, getJavaVersionFromVersionData } from './java';
 import { CLASSPATH_SEPARATOR, IS_WINDOWS, JAVA_BIN_NAME, JAVA_UI_BIN_NAME, matchesLibraryRules as checkLibraryRules, nativesClassifier } from './platform';
 import { mainWindow, trimWorkingSets } from './shell';
+import { versionMcVersion } from './shared';
 import { statsSessionEnd, statsSessionStart } from './stats';
 // __IMPORTS_END__
 
@@ -663,10 +664,10 @@ export const G1GC_ARGS: string[] = [
 
 
 // 1.20 起客户端移除了 --server / --port，改用 quickPlay。
-// 只能用 inheritsFrom / id 里的游戏版本判断：加载器 JSON 的 releaseTime 是安装时间，
+// 只能用 gpclMcVersion / inheritsFrom / id 里的游戏版本判断：加载器 JSON 的 releaseTime 是安装时间，
 // 拿它判断会把今天装好的 1.12.2 Forge 也当成新版。快照名匹配不上时再退回 releaseTime。
 function supportsQuickPlay(vd: any): boolean {
-  const raw: string = String(vd?.inheritsFrom || vd?.id || '');
+  const raw: string = versionMcVersion(vd);
   const match: RegExpMatchArray | null = raw.match(/^(\d+)\.(\d+)/);
   if (match) {
     return parseInt(match[1], 10) > 1 || parseInt(match[2], 10) >= 20;

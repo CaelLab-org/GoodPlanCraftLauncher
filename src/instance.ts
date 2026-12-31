@@ -15,7 +15,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { GAME_DIR, getVersionGameDir, markVersionIsolated, writeLog } from './config';
-import { sanitizeInstanceName as sanitizeInstanceNameShared } from './shared';
+import { sanitizeInstanceName as sanitizeInstanceNameShared, versionMcVersion } from './shared';
 // __IMPORTS_END__
 
 interface InstanceModEntry {
@@ -99,9 +99,19 @@ export function createVersionInstance(options: {
     const instanceDir: string = path.join(GAME_DIR, 'versions', instanceName);
     fs.mkdirSync(instanceDir, { recursive: true });
 
+    const selfContained: boolean = Boolean(baseData.gpclMcVersion && !baseData.inheritsFrom);
     const json: any = { ...baseData, id: instanceName };
-    if (!json.inheritsFrom) json.inheritsFrom = baseVersionId;
+    if (!json.inheritsFrom && !selfContained) json.inheritsFrom = baseVersionId;
     fs.writeFileSync(path.join(instanceDir, `${instanceName}.json`), JSON.stringify(json, null, 2), 'utf8');
+
+    if (selfContained) {
+      // 自包含版本自己带 jar / natives，别让它再依赖原版或加载器那个条目
+      const baseDir: string = path.join(GAME_DIR, 'versions', baseVersionId);
+      const baseJar: string = path.join(baseDir, `${baseVersionId}.jar`);
+      if (fs.existsSync(baseJar)) fs.copyFileSync(baseJar, path.join(instanceDir, `${instanceName}.jar`));
+      const baseNatives: string = path.join(baseDir, 'natives');
+      if (fs.existsSync(baseNatives)) fs.cpSync(baseNatives, path.join(instanceDir, 'natives'), { recursive: true });
+    }
 
     markVersionIsolated(GAME_DIR, instanceName);
     const mods: InstanceModEntry[] = copyBaseMods(baseVersionId, instanceDir);
@@ -112,7 +122,7 @@ export function createVersionInstance(options: {
     const meta: any = {
       name: instanceName,
       baseVersion: baseVersionId,
-      mcVersion: String(baseData.inheritsFrom || baseData.id || baseVersionId),
+      mcVersion: versionMcVersion(baseData, baseVersionId),
       loader: loaderType ? { type: loaderType, version: loaderVersion } : null,
       createdAt: new Date().toISOString(),
       mods
